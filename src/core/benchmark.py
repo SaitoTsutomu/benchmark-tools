@@ -133,7 +133,7 @@ def check_judge(answer_code: str, re_output: str, answer: str, result: str) -> b
 
     codes = re.findall(r"```python(.*?)```", result, flags=re.DOTALL)
     # コードブロックが複数あれば、最後のコードブロックを対象とする
-    code = codes[-1] if codes else result
+    code = (codes[-1] if codes else result).strip().removeprefix("python")
     returncode, actual, stderr = run_code(code)
     if returncode or stderr:
         logger.warning("実行エラー %s %s", returncode, stderr)
