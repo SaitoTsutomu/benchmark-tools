@@ -2,10 +2,9 @@ import csv
 from logging import getLogger
 from typing import TYPE_CHECKING, Any, ClassVar
 
-from django import forms
 from django.contrib import admin, messages
 from django.db import IntegrityError, models, transaction
-from django.db.models import Avg, Count, Field, QuerySet, TextField
+from django.db.models import Avg, Count, QuerySet, TextField
 from django.http import StreamingHttpResponse
 from django.shortcuts import redirect
 from django.urls import path, reverse
@@ -13,6 +12,7 @@ from django.utils import timezone
 from django.utils.html import format_html
 from unfold.admin import ModelAdmin
 from unfold.contrib.filters.admin import RelatedCheckboxFilter
+from unfold.widgets import UnfoldAdminTextareaWidget
 
 from core.benchmark import (
     BenchmarkExecutionError,
@@ -60,10 +60,10 @@ def generate_csv_response(
 
 
 class BaseModelAdmin(ModelAdmin):
-    """Textareaのサイズを一律変更するための基底クラス"""
+    """Textareaのサイズとpaddingを一律変更するための基底クラス"""
 
     formfield_overrides: ClassVar[dict] = {
-        TextField: {"widget": forms.Textarea(attrs={"rows": 5, "cols": 80})},
+        TextField: {"widget": UnfoldAdminTextareaWidget(attrs={"rows": 5, "cols": 80})},
     }
 
 
@@ -358,17 +358,6 @@ class ResultAdmin(BaseModelAdmin):
         context["summary_all_by_llm"] = self.summary_by_llm(filtered_results)
         context["summary_all_by_group"] = self.summary_by_group(filtered_results)
         return response
-
-    def formfield_for_dbfield(
-        self,
-        db_field: Field,
-        request: HttpRequest,
-        **kwargs: object,
-    ) -> forms.Field | None:
-        """resultフィールドの入力欄を複数行向けに調整する"""
-        if db_field.name == "result":
-            kwargs["widget"] = forms.Textarea(attrs={"rows": 8, "cols": 72})
-        return super().formfield_for_dbfield(db_field, request, **kwargs)
 
     @classmethod
     @admin.display(ordering="exec_time", description="実行時間")
