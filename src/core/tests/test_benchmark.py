@@ -24,11 +24,11 @@ def group() -> Group:
 
 @pytest.mark.django_db
 @patch("core.benchmark.os.getenv", return_value="dummy-key")
-@patch("core.benchmark.Runner.run_sync")
+@patch("core.benchmark.Agent.run_sync")
 def test_run_group_benchmark_creates_results(run_sync_mock: Mock, getenv_mock: Mock, group: Group) -> None:
     """正常系でResultが作成されることを検証する"""
     # Arrange
-    run_sync_mock.return_value = SimpleNamespace(final_output="2")
+    run_sync_mock.return_value = SimpleNamespace(output="2")
 
     # Act
     summary = run_group_benchmark([group])

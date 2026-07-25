@@ -5,7 +5,7 @@ authors = [
 dependencies = [
   "django>=6.0",
   "django-unfold>=0.99",
-  "openai-agents[litellm]>=0.17",
+  "pydantic-ai>=2.14.1",
 ]
 description = "LLM Benchmark tool"
 license = "Apache-2.0"
@@ -58,22 +58,22 @@ src = ["src"]
 
 [tool.ruff.lint]
 ignore = [
-  "ANN401",
-  "COM812",
+  "any-type",
+  "missing-trailing-comma",
   "CPY",
   "D10",
-  "D203",
-  "D213",
-  "D400",
-  "D415",
+  "incorrect-blank-line-before-class",
+  "multi-line-summary-second-line",
+  "missing-trailing-period",
+  "missing-terminal-punctuation",
   "DOC",
-  "E501",
+  "line-too-long",
 ]
 preview = true
 select = ["ALL"]
 
 [tool.ruff.lint.extend-per-file-ignores]
-"*/tests/*.py" = ["S101"]
+"*/tests/*.py" = ["assert"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10

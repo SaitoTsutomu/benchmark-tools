@@ -11,7 +11,6 @@ from django.shortcuts import redirect
 from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.html import format_html
-from litellm.exceptions import AuthenticationError
 from unfold.admin import ModelAdmin
 from unfold.contrib.filters.admin import RelatedCheckboxFilter
 
@@ -52,7 +51,7 @@ def generate_csv_response(
         for obj in queryset.iterator():
             yield writer.writerow([getattr(obj, f) for f in columns])
 
-    fields = model._meta.fields  # noqa: SLF001
+    fields = model._meta.fields  # ruff:ignore[private-member-access]
     columns = [f.name for f in fields if f.name in target_fields]
     header = [f.verbose_name for f in fields if f.name in target_fields]
     response = StreamingHttpResponse(stream(), content_type="text/csv")
@@ -374,10 +373,10 @@ class ResultAdmin(BaseModelAdmin):
     @classmethod
     @admin.display(ordering="exec_time", description="実行時間")
     def display_exec_time(cls, obj: Result) -> str:
-        return f"{obj.exec_time:.1f}"
+        return "--" if obj.exec_time is None else f"{obj.exec_time:.1f}"
 
     @admin.action(description="選択したテスト結果をCSVでダウンロード")
-    def download_csv(self, _request: HttpRequest, queryset: QuerySet[Result]) -> StreamingHttpResponse:  # noqa: PLR6301
+    def download_csv(self, _request: HttpRequest, queryset: QuerySet[Result]) -> StreamingHttpResponse:  # ruff:ignore[no-self-use]
         target_fields = {"group", "item", "llm_model", "exec_time", "judge"}
         return generate_csv_response(Result, target_fields, queryset, "result.csv")
 
@@ -412,9 +411,9 @@ class ResultAdmin(BaseModelAdmin):
             try:
                 result.result, result.exec_time = run_single_benchmark(item=result.item, llm_model=result.llm_model)
                 result.judge = check_judge(result.item.answer_code, result.item.re_output, answer, result.result)
-            except (BenchmarkExecutionError, AuthenticationError) as e:
+            except BenchmarkExecutionError as e:
                 logger.warning("%s", e)
-                result.result, result.exec_time = "", float("nan")
+                result.result, result.exec_time = "", None
                 result.judge = None
         Result.objects.bulk_update(results, ["result", "exec_time", "judge"])
         queryset.update(updated_at=timezone.now())

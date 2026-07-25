@@ -144,7 +144,7 @@ class Result(TimestampedModel):
     item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="results", verbose_name="テスト項目")
     llm_model = models.ForeignKey(LlmModel, on_delete=models.CASCADE, related_name="results", verbose_name="LLMモデル")
     result = models.TextField("解答")
-    exec_time = models.FloatField("実行時間")
+    exec_time = models.FloatField("実行時間", null=True, blank=True)
     judge = models.BooleanField("判定結果", null=True)
 
     class Meta:

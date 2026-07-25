@@ -1,24 +1,27 @@
 import os
 import re
-import subprocess  # noqa: S404
+import subprocess  # ruff:ignore[suspicious-subprocess-import]
 from dataclasses import dataclass
 from logging import getLogger
 from pathlib import Path
 from time import perf_counter
-from typing import TYPE_CHECKING, Any
 
-from agents import Agent, ModelSettings, Runner, function_tool
-from agents.exceptions import AgentsException
-from agents.extensions.models.litellm_model import LitellmModel
-from litellm.exceptions import AuthenticationError
-from openai.types.shared import Reasoning
+from pydantic import BaseModel, Field
+from pydantic_ai import Agent, Tool
+from pydantic_ai.capabilities import Thinking
+from pydantic_ai.exceptions import AgentRunError, ModelAPIError
+from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.providers.openai import OpenAIProvider
 
 from core.models import Group, Item, LlmModel, Result
 
-if TYPE_CHECKING:
-    from agents import Tool
-
 logger = getLogger(__name__)
+
+
+class AgentResult(BaseModel):
+    """出力"""
+
+    code: str = Field(description="コード")
 
 
 @dataclass(slots=True)
@@ -41,7 +44,7 @@ def normalize_text(value: str) -> str:
 def _resolve_api_key(llm_model: LlmModel) -> str:
     key_name = llm_model.api_key_name.strip()
     if not key_name:
-        return ""
+        return "_"
 
     api_key = os.getenv(key_name, "")
     if not api_key:
@@ -50,7 +53,6 @@ def _resolve_api_key(llm_model: LlmModel) -> str:
     return api_key
 
 
-@function_tool
 def execute_python(code: str) -> str:
     """Pythonコードを実行する"""
     rc, stdout, stderr = run_code(code)
@@ -60,33 +62,37 @@ def execute_python(code: str) -> str:
 def run_single_benchmark(item: Item, llm_model: LlmModel) -> tuple[str, float]:
     """単一ベンチマークを実行し、応答と実行時間を返す"""
     tools: list[Tool] = []
-    instructions = "出力は常に解答のみ出力すること。出力に「```python」は不要。"
+    instructions = "コードだけ出力すること。コード以外禁止。"
     if llm_model.can_execute_python:
         tools.append(execute_python)
-        instructions = (
-            f"作成したPythonコードをツールexecute_pythonで実行しエラーがないかを確認すること。"
+        instructions += (
+            "作成したPythonコードをツールexecute_pythonで実行しエラーがないかを確認すること。"
             "execute_pythonでは入力データは用意されている。"
-            f"{instructions}"
         )
     api_key = _resolve_api_key(llm_model)
-    model = LitellmModel(llm_model.model, base_url=llm_model.base_url, api_key=api_key)
-    options: dict[str, Any] = {"tools": tools, "instructions": instructions}
-    if llm_model.effort:
-        # Geminiで確認
-        options["model_settings"] = ModelSettings(reasoning=Reasoning(effort=llm_model.effort))
-    agent = Agent(name="Assistant", model=model, **options)
+    model = OpenAIChatModel(llm_model.model, provider=OpenAIProvider(llm_model.base_url, api_key=api_key))
+    capabilities = [Thinking(effort=llm_model.effort)] if llm_model.effort else []
+    agent = Agent(
+        model=model,
+        tools=tools,
+        instructions=instructions,
+        capabilities=capabilities,
+    )
     start = perf_counter()
-    result = Runner.run_sync(agent, item.problem)
+    try:
+        result = agent.run_sync(item.problem)
+    except (ModelAPIError, AgentRunError) as e:
+        raise BenchmarkExecutionError from e
     exec_time = perf_counter() - start
     logger.info("Executed %s %s", item.name, item.title)
-    return result.final_output, exec_time
+    return result.output, exec_time
 
 
 def run_code(code: str) -> tuple[int, str, str]:
     """コード実行"""
     # src/dataをマウントしてdockerから使えるようにする
-    result = subprocess.run(  # noqa: S603
-        [  # noqa: S607
+    result = subprocess.run(  # ruff:ignore[subprocess-without-shell-equals-true]
+        [  # ruff:ignore[start-process-with-partial-path]
             "docker",
             "run",
             "-i",
@@ -97,7 +103,7 @@ def run_code(code: str) -> tuple[int, str, str]:
             "1000:1000",
             "--read-only",
             "--tmpfs",
-            "/tmp:rw,noexec,nosuid,size=64m",  # noqa: S108
+            "/tmp:rw,noexec,nosuid,size=64m",  # ruff:ignore[hardcoded-temp-file]
             "--network",
             "none",
             "--memory=256m",
@@ -125,7 +131,9 @@ def check_judge(answer_code: str, re_output: str, answer: str, result: str) -> b
     if not answer_code and not re_output:
         return answer in normalize_text(result)
 
-    code = re.sub(r"^```(python)?", "", result, flags=re.MULTILINE)
+    codes = re.findall(r"```python(.*?)```", result, flags=re.DOTALL)
+    # コードブロックが複数あれば、最後のコードブロックを対象とする
+    code = codes[-1] if codes else result
     returncode, actual, stderr = run_code(code)
     if returncode or stderr:
         logger.warning("実行エラー %s %s", returncode, stderr)
@@ -158,7 +166,7 @@ def run_group_benchmark(groups: list[Group]) -> BenchmarkRunSummary:
                 try:
                     result, exec_time = run_single_benchmark(item=item, llm_model=llm_model)
                     judge = check_judge(item.answer_code, item.re_output, answer, result)
-                except (AuthenticationError, AgentsException, subprocess.TimeoutExpired) as e:
+                except subprocess.TimeoutExpired as e:
                     logger.warning("%s", e)
                     failed_requests += 1
                 except Exception:
