@@ -83,7 +83,7 @@ def run_single_benchmark(item: Item, llm_model: LlmModel) -> tuple[str, float]:
         result = agent.run_sync(item.problem)
     except (ModelAPIError, AgentRunError) as e:
         raise BenchmarkExecutionError from e
-    exec_time = perf_counter() - start
+    exec_time = round(perf_counter() - start, 2)
     logger.info("Executed %s %s", item.name, item.title)
     return result.output, exec_time
 
@@ -161,7 +161,7 @@ def run_group_benchmark(groups: list[Group]) -> BenchmarkRunSummary:
             answer = normalize_text(item.answer)
             for llm_model in llm_models:
                 result = ""
-                exec_time = float("inf")  # 未実行を意味する
+                exec_time = None
                 judge = None
                 try:
                     result, exec_time = run_single_benchmark(item=item, llm_model=llm_model)
