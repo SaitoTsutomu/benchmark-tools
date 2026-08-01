@@ -24,7 +24,8 @@ dev = [
 ]
 
 [tool.taskipy.tasks]
-init_db = "task manage migrate && task manage createsuperuser --noinput --username admin --email '' && task manage loaddata core/fixtures/data.jsonl"
+dump_yaml = "task manage dumpdata --format yaml core | yq '(.[].fields) |= del(.created_at, .updated_at)' > src/core/fixtures/data.yaml"
+init_db = "task manage migrate && task manage createsuperuser --noinput --username admin --email '' && task manage loaddata core/fixtures/data.yaml"
 jupyter = "uv run --env-file .env jupyter lab -y nbs"
 lint = "pyrefly check src && ruff check"
 manage = "uv run --env-file ../.env --directory src ./manage.py"
