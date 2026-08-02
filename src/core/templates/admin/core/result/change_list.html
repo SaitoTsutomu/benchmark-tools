@@ -8,86 +8,90 @@
     <div class="grid gap-4 lg:grid-cols-5">
       <div class="grid gap-4 lg:col-span-4">
         <section class="w-full rounded-lg border border-base-200 p-4 shadow-sm">
-          <h3 class="mb-3 text-base font-semibold">LLMモデル別サマリー</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full border-collapse text-sm">
-              <thead>
-                <tr class="border-b border-base-300">
-                  <th class="px-2 py-2">LLMモデル</th>
-                  <th class="px-2 py-2">
-                    <span class="block text-right">正解率</span>
-                  </th>
-                  <th class="px-2 py-2">
-                    <span class="block text-right">正解/総数</span>
-                  </th>
-                  <th class="px-2 py-2">
-                    <span class="block text-right">平均秒</span>
-                  </th>
-                  <th class="px-2 py-2">
-                    <span class="block text-right">未実行率</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for row in summary_all_by_llm %}
-                  <tr class="border-b border-base-100">
-                    <td class="px-2 py-2">{{ row.label }}</td>
-                    <td class="px-2 py-2 text-right">{{ row.accuracy|floatformat:1 }}%</td>
-                    <td class="px-2 py-2 text-right">
-                      {{ row.success|floatformat:2 }} / {{ row.total }}
-                    </td>
-                    <td class="px-2 py-2 text-right">{{ row.avg_exec_time|floatformat:2 }}</td>
-                    <td class="px-2 py-2 text-right">{{ row.unexecuted_ratio|floatformat:1 }}%</td>
+          <details id="summary1">
+            <summary class="mb-3 text-base font-semibold">LLMモデル別サマリー</summary>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-sm">
+                <thead>
+                  <tr class="border-b border-base-300">
+                    <th class="px-2 py-2">LLMモデル</th>
+                    <th class="px-2 py-2">
+                      <span class="block text-right">正解率</span>
+                    </th>
+                    <th class="px-2 py-2">
+                      <span class="block text-right">正解/総数</span>
+                    </th>
+                    <th class="px-2 py-2">
+                      <span class="block text-right">平均秒</span>
+                    </th>
+                    <th class="px-2 py-2">
+                      <span class="block text-right">未実行率</span>
+                    </th>
                   </tr>
-                {% empty %}
-                  <tr>
-                    <td colspan="5" class="px-2 py-2 text-base-600">データがありません。</td>
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {% for row in summary_all_by_llm %}
+                    <tr class="border-b border-base-100">
+                      <td class="px-2 py-2">{{ row.label }}</td>
+                      <td class="px-2 py-2 text-right">{{ row.accuracy|floatformat:1 }}%</td>
+                      <td class="px-2 py-2 text-right">
+                        {{ row.success|floatformat:2 }} / {{ row.total }}
+                      </td>
+                      <td class="px-2 py-2 text-right">{{ row.avg_exec_time|floatformat:2 }}</td>
+                      <td class="px-2 py-2 text-right">{{ row.unexecuted_ratio|floatformat:1 }}%</td>
+                    </tr>
+                  {% empty %}
+                    <tr>
+                      <td colspan="5" class="px-2 py-2 text-base-600">データがありません。</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </details>
         </section>
         <section class="w-full rounded-lg border border-base-200 p-4 shadow-sm">
-          <h3 class="mb-3 text-base font-semibold">テストグループ別サマリー</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full border-collapse text-sm">
-              <thead>
-                <tr class="border-b border-base-300">
-                  <th class="px-2 py-2">テストグループ</th>
-                  <th class="px-2 py-2">
-                    <span class="block text-right">正解率</span>
-                  </th>
-                  <th class="px-2 py-2">
-                    <span class="block text-right">正解/総数</span>
-                  </th>
-                  <th class="px-2 py-2">
-                    <span class="block text-right">平均秒</span>
-                  </th>
-                  <th class="px-2 py-2">
-                    <span class="block text-right">未実行率</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for row in summary_all_by_group %}
-                  <tr class="border-b border-base-100">
-                    <td class="px-2 py-2">{{ row.label }}</td>
-                    <td class="px-2 py-2 text-right">{{ row.accuracy|floatformat:1 }}%</td>
-                    <td class="px-2 py-2 text-right">
-                      {{ row.success|floatformat:2 }} / {{ row.total }}
-                    </td>
-                    <td class="px-2 py-2 text-right">{{ row.avg_exec_time|floatformat:2 }}</td>
-                    <td class="px-2 py-2 text-right">{{ row.unexecuted_ratio|floatformat:1 }}%</td>
+          <details id="summary2">
+            <summary class="mb-3 text-base font-semibold">テストグループ別サマリー</summary>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-sm">
+                <thead>
+                  <tr class="border-b border-base-300">
+                    <th class="px-2 py-2">テストグループ</th>
+                    <th class="px-2 py-2">
+                      <span class="block text-right">正解率</span>
+                    </th>
+                    <th class="px-2 py-2">
+                      <span class="block text-right">正解/総数</span>
+                    </th>
+                    <th class="px-2 py-2">
+                      <span class="block text-right">平均秒</span>
+                    </th>
+                    <th class="px-2 py-2">
+                      <span class="block text-right">未実行率</span>
+                    </th>
                   </tr>
-                {% empty %}
-                  <tr>
-                    <td colspan="5" class="px-2 py-2 text-base-600">データがありません。</td>
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {% for row in summary_all_by_group %}
+                    <tr class="border-b border-base-100">
+                      <td class="px-2 py-2">{{ row.label }}</td>
+                      <td class="px-2 py-2 text-right">{{ row.accuracy|floatformat:1 }}%</td>
+                      <td class="px-2 py-2 text-right">
+                        {{ row.success|floatformat:2 }} / {{ row.total }}
+                      </td>
+                      <td class="px-2 py-2 text-right">{{ row.avg_exec_time|floatformat:2 }}</td>
+                      <td class="px-2 py-2 text-right">{{ row.unexecuted_ratio|floatformat:1 }}%</td>
+                    </tr>
+                  {% empty %}
+                    <tr>
+                      <td colspan="5" class="px-2 py-2 text-base-600">データがありません。</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </details>
         </section>
       </div>
       <aside id="summary-filter-slot" class="w-full lg:col-span-1">
@@ -101,6 +105,13 @@
       const slot = document.getElementById("summary-filter-slot");
       if (!filter || !slot) return;
       slot.appendChild(filter);
+    });
+    document.querySelectorAll("details").forEach((el) => {
+      const key = `details-open-${el.id}`;
+      if (localStorage.getItem(key) === "true") el.open = true;
+      el.addEventListener("toggle", () => {
+        localStorage.setItem(key, el.open);
+      });
     });
   </script>
 {% endblock content %}
