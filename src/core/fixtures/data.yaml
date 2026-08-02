@@ -915,7 +915,7 @@
   fields:
     name: study_polars2_2.3.6
     title: 問題 2.3.6 年、月、日の抽出(.dt)
-    problem: '`df_weather`の列`DATE`から年、月、日をそれぞれ列`Year`、列`Month`、列`Day`として抽出しprintで出力してください。
+    problem: '`df_weather`の列`DATE`から年、月、日をそれぞれ列`Year`、列`Month`、列`Day`として抽出しその3列をprintで出力してください。
 
       以下のコードを完成し、完成したコード全体のみを回答してください。
 
@@ -928,7 +928,7 @@
       df_weather = pl.read_csv(_file).with_columns(pl.col("DATE").str.to_date())
 
       ```'
-    answer_code: "import polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\nans = df_weather.with_columns(\n    Year=pl.col(\"DATE\").dt.year(),\n    Month=pl.col(\"DATE\").dt.month(),\n    Day=pl.col(\"DATE\").dt.day(),\n)\nprint(ans)"
+    answer_code: "import polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\nans = df_weather.select(\n    Year=pl.col(\"DATE\").dt.year(),\n    Month=pl.col(\"DATE\").dt.month(),\n    Day=pl.col(\"DATE\").dt.day(),\n)\nprint(ans)"
     re_output: ''
     answer: ''
 - model: core.item
@@ -1093,7 +1093,7 @@
   fields:
     name: study_polars2_3.1.10
     title: 問題 3.1.10 全体の集計
-    problem: "`df_titanic`を次の条件で修正しprintで出力してください。\n* 全体の平均年齢と最高運賃を計算する（年齢は列Age、運賃は列Fare）\n  * 列名を`TotalAverageAge`と`TotalMaxFare`とする\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\n```"
+    problem: "`df_titanic`を次の条件で修正しその2列をprintで出力してください。\n* 全体の平均年齢と最高運賃を計算する（年齢は列Age、運賃は列Fare）\n  * 列名を`TotalAverageAge`と`TotalMaxFare`とする\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\n```"
     answer_code: "import polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\nans = df_titanic.select(\n    TotalAverageAge=pl.col(\"Age\").mean(),\n    TotalMaxFare=pl.col(\"Fare\").max(),\n)\nprint(ans)"
     re_output: ''
     answer: ''
@@ -1129,7 +1129,7 @@
   fields:
     name: study_polars2_3.2.4
     title: 問題 3.2.4 カテゴリカルキーと時間でグループ化
-    problem: "`_df`を次の条件で修正しprintで出力してください。\n* 1列目と2列目は、列`Station`と列`DATE`とする\n* 地点(Station)ごと、かつ10年ごとに平均最高気温（TMAXの平均）を計算する\n  * 3列目の列名を`AvgTMAX/decade`とする\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\n# ダミーの観測地点列を追加\n_df = df_weather.with_columns(\n    Station=pl.when(pl.col(\"DATE\").dt.year() < 1950)\n    .then(pl.lit(\"StationA\"))\n    .otherwise(pl.lit(\"StationB\"))\n)\n```"
+    problem: "`_df`を次の条件で修正しprintで出力してください。\n* 1列目と2列目は、列`Station`と列`DATE`とする\n* 列`DATE`はすべて1月1日で、日付型とする\n* 地点(Station)ごと、かつ10年ごとに平均最高気温（TMAXの平均）を計算する\n  * 3列目の列名を`AvgTMAX/decade`とする\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\n# ダミーの観測地点列を追加\n_df = df_weather.with_columns(\n    Station=pl.when(pl.col(\"DATE\").dt.year() < 1950)\n    .then(pl.lit(\"StationA\"))\n    .otherwise(pl.lit(\"StationB\"))\n)\n```"
     answer_code: "import polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\n# ダミーの観測地点列を追加\n_df = df_weather.with_columns(\n    Station=pl.when(pl.col(\"DATE\").dt.year() < 1950)\n    .then(pl.lit(\"StationA\"))\n    .otherwise(pl.lit(\"StationB\"))\n)\nans = _df.group_by_dynamic(\n    index_column=\"DATE\",\n    every=\"10y\",  # 10年ごとに集計\n    group_by=\"Station\",  # カテゴリカルキーを指定\n).agg(pl.col(\"TMAX\").mean().alias(\"AvgTMAX/decade\"))\nprint(ans)"
     re_output: ''
     answer: ''
@@ -1219,8 +1219,8 @@
   fields:
     name: study_polars2_3.4.8
     title: 問題 3.4.8 Asof結合
-    problem: "時系列データで、各注文日に最も近い過去の市場価格を結合しprintで出力してください。\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\nmarket_prices = pl.DataFrame({\n    'time': pl.date_range(pl.date(2023, 1, 2), pl.date(2023, 1, 8), '2d', eager=True),\n    'price': range(2, 9, 2),\n})\norders = pl.DataFrame({\n    'order_time': [date(2023, 1, 1), date(2023, 1, 5), date(2023, 1, 9)],\n    'volume': [100, 120, 180],\n})\n```"
-    answer_code: "import polars as pl\nmarket_prices = pl.DataFrame({\n    'time': pl.date_range(pl.date(2023, 1, 2), pl.date(2023, 1, 8), '2d', eager=True),\n    'price': range(2, 9, 2),\n})\norders = pl.DataFrame({\n    'order_time': [date(2023, 1, 1), date(2023, 1, 5), date(2023, 1, 9)],\n    'volume': [100, 120, 180],\n})\nans = orders.join_asof(\n    market_prices,\n    left_on=\"order_time\",\n    right_on=\"time\",\n    strategy=\"nearest\",\n)\nprint(ans)"
+    problem: "時系列データで、各注文日に最も近い市場価格を結合しprintで出力してください。\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\nmarket_prices = pl.DataFrame({\n    'time': pl.date_range(pl.date(2023, 1, 2), pl.date(2023, 1, 8), '2d', eager=True),\n    'price': range(2, 9, 2),\n})\norders = pl.DataFrame({\n    'order_time': [date(2023, 1, 1), date(2023, 1, 5), date(2023, 1, 9)],\n    'volume': [100, 120, 180],\n})\n```"
+    answer_code: "from datetime import date\nimport polars as pl\nmarket_prices = pl.DataFrame({\n    'time': pl.date_range(pl.date(2023, 1, 2), pl.date(2023, 1, 8), '2d', eager=True),\n    'price': range(2, 9, 2),\n})\norders = pl.DataFrame({\n    'order_time': [date(2023, 1, 1), date(2023, 1, 5), date(2023, 1, 9)],\n    'volume': [100, 120, 180],\n})\nans = orders.join_asof(\n    market_prices,\n    left_on=\"order_time\",\n    right_on=\"time\",\n    strategy=\"nearest\",\n)\nprint(ans)"
     re_output: ''
     answer: ''
 - model: core.item
@@ -5904,7 +5904,7 @@
     group: 1
     item: 41
     llm_model: 1
-    result: "\n```python\nimport polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\n\ndf_weather = df_weather.with_columns([\n    pl.col(\"DATE\").dt.year().alias(\"Year\"),\n    pl.col(\"DATE\").dt.month().alias(\"Month\"),\n    pl.col(\"DATE\").dt.day().alias(\"Day\")\n])\n\nprint(df_weather)\n```"
+    result: "\n```python\nimport polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\n\ndf_weather = df_weather.select([\n    pl.col(\"DATE\").dt.year().alias(\"Year\"),\n    pl.col(\"DATE\").dt.month().alias(\"Month\"),\n    pl.col(\"DATE\").dt.day().alias(\"Day\")\n])\n\nprint(df_weather)\n```"
     exec_time: 3.74
     judge: true
 - model: core.result
@@ -5913,7 +5913,7 @@
     group: 1
     item: 41
     llm_model: 2
-    result: "```python\nimport polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\ndf_weather = df_weather.with_columns([\n    pl.col(\"DATE\").dt.year().alias(\"Year\"),\n    pl.col(\"DATE\").dt.month().alias(\"Month\"),\n    pl.col(\"DATE\").dt.day().alias(\"Day\")\n])\nprint(df_weather)\n```"
+    result: "```python\nimport polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\ndf_weather = df_weather.select([\n    pl.col(\"DATE\").dt.year().alias(\"Year\"),\n    pl.col(\"DATE\").dt.month().alias(\"Month\"),\n    pl.col(\"DATE\").dt.day().alias(\"Day\")\n])\nprint(df_weather)\n```"
     exec_time: 3.0
     judge: true
 - model: core.result
@@ -5922,7 +5922,7 @@
     group: 1
     item: 41
     llm_model: 3
-    result: "import polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\ndf_weather = df_weather.with_columns([\n    pl.col(\"DATE\").dt.year().alias(\"Year\"),\n    pl.col(\"DATE\").dt.month().alias(\"Month\"),\n    pl.col(\"DATE\").dt.day().alias(\"Day\")\n])\nprint(df_weather)"
+    result: "import polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\ndf_weather = df_weather.select([\n    pl.col(\"DATE\").dt.year().alias(\"Year\"),\n    pl.col(\"DATE\").dt.month().alias(\"Month\"),\n    pl.col(\"DATE\").dt.day().alias(\"Day\")\n])\nprint(df_weather)"
     exec_time: 54.24
     judge: true
 - model: core.result
@@ -5931,7 +5931,7 @@
     group: 1
     item: 41
     llm_model: 4
-    result: "```python\nimport polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\ndf_weather = df_weather.with_columns([\n    pl.col(\"DATE\").dt.year().alias(\"Year\"),\n    pl.col(\"DATE\").dt.month().alias(\"Month\"),\n    pl.col(\"DATE\").dt.day().alias(\"Day\")\n])\nprint(df_weather)\n```"
+    result: "```python\nimport polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\ndf_weather = df_weather.select([\n    pl.col(\"DATE\").dt.year().alias(\"Year\"),\n    pl.col(\"DATE\").dt.month().alias(\"Month\"),\n    pl.col(\"DATE\").dt.day().alias(\"Day\")\n])\nprint(df_weather)\n```"
     exec_time: 7.57
     judge: true
 - model: core.result
@@ -5940,7 +5940,7 @@
     group: 1
     item: 41
     llm_model: 5
-    result: "```python\nimport polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\n\ndf_weather = df_weather.with_columns([\n    pl.col(\"DATE\").dt.year().alias(\"Year\"),\n    pl.col(\"DATE\").dt.month().alias(\"Month\"),\n    pl.col(\"DATE\").dt.day().alias(\"Day\")\n])\nprint(df_weather)\n```"
+    result: "```python\nimport polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\n\ndf_weather = df_weather.select([\n    pl.col(\"DATE\").dt.year().alias(\"Year\"),\n    pl.col(\"DATE\").dt.month().alias(\"Month\"),\n    pl.col(\"DATE\").dt.day().alias(\"Day\")\n])\nprint(df_weather)\n```"
     exec_time: 21.81
     judge: true
 - model: core.result
@@ -5949,7 +5949,7 @@
     group: 1
     item: 41
     llm_model: 6
-    result: "import polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\n\ndf_weather = df_weather.with_columns(\n    [\n        pl.col(\"DATE\").dt.year().alias(\"Year\"),\n        pl.col(\"DATE\").dt.month().alias(\"Month\"),\n        pl.col(\"DATE\").dt.day().alias(\"Day\"),\n    ]\n)\n\nprint(df_weather)"
+    result: "import polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\n\ndf_weather = df_weather.select(\n    [\n        pl.col(\"DATE\").dt.year().alias(\"Year\"),\n        pl.col(\"DATE\").dt.month().alias(\"Month\"),\n        pl.col(\"DATE\").dt.day().alias(\"Day\"),\n    ]\n)\n\nprint(df_weather)"
     exec_time: 4.94
     judge: true
 - model: core.result
@@ -7655,45 +7655,45 @@
     group: 1
     item: 69
     llm_model: 2
-    result: "import polars as pl\nfrom datetime import date\n\nmarket_prices = pl.DataFrame({\n    'time': pl.date_range(pl.date(2023, 1, 2), pl.date(2023, 1, 8), '2d', eager=True),\n    'price': range(2, 10, 2),\n})\norders = pl.DataFrame({\n    'order_time': [date(2023, 1, 1), date(2023, 1, 5), date(2023, 1, 9)],\n    'volume': [100, 120, 180],\n})\n\nresult = orders.join_asof(\n    market_prices,\n    left_on=\"order_time\",\n    right_on=\"time\",\n    strategy=\"backward\"\n)\nprint(result)"
+    result: "import polars as pl\nfrom datetime import date\n\nmarket_prices = pl.DataFrame({\n    'time': pl.date_range(pl.date(2023, 1, 2), pl.date(2023, 1, 8), '2d', eager=True),\n    'price': range(2, 10, 2),\n})\norders = pl.DataFrame({\n    'order_time': [date(2023, 1, 1), date(2023, 1, 5), date(2023, 1, 9)],\n    'volume': [100, 120, 180],\n})\n\nresult = orders.join_asof(\n    market_prices,\n    left_on=\"order_time\",\n    right_on=\"time\",\n    strategy=\"nearest\"\n)\nprint(result)"
     exec_time: 6.01
-    judge: false
+    judge: true
 - model: core.result
   pk: 411
   fields:
     group: 1
     item: 69
     llm_model: 3
-    result: "```python\nimport polars as pl\nfrom datetime import date\n\nmarket_prices = pl.DataFrame({\n    'time': pl.date_range(pl.date(2023, 1, 2), pl.date(2023, 1, 8), '2d', eager=True),\n    'price': range(2, 9, 2),\n})\norders = pl.DataFrame({\n    'order_time': [date(2023, 1, 1), date(2023, 1, 5), date(2023, 1, 9)],\n    'volume': [100, 120, 180],\n})\n\n# join_asofを使用するために、両方のDataFrameを時間軸でソートする\nmarket_prices = market_prices.sort(\"time\")\norders = orders.sort(\"order_time\")\n\n# join_asofを用いて、各order_timeに対して過去の最も近いtimeを結合\nresult = orders.join_asof(\n    market_prices,\n    left_on=\"order_time\",\n    right_on=\"time\",\n    strategy=\"backward\"\n)\n\nprint(result)\n```"
+    result: "```python\nimport polars as pl\nfrom datetime import date\n\nmarket_prices = pl.DataFrame({\n    'time': pl.date_range(pl.date(2023, 1, 2), pl.date(2023, 1, 8), '2d', eager=True),\n    'price': range(2, 9, 2),\n})\norders = pl.DataFrame({\n    'order_time': [date(2023, 1, 1), date(2023, 1, 5), date(2023, 1, 9)],\n    'volume': [100, 120, 180],\n})\n\n# join_asofを使用するために、両方のDataFrameを時間軸でソートする\nmarket_prices = market_prices.sort(\"time\")\norders = orders.sort(\"order_time\")\n\n# join_asofを用いて、各order_timeに対して過去の最も近いtimeを結合\nresult = orders.join_asof(\n    market_prices,\n    left_on=\"order_time\",\n    right_on=\"time\",\n    strategy=\"nearest\"\n)\n\nprint(result)\n```"
     exec_time: 47.62
-    judge: false
+    judge: true
 - model: core.result
   pk: 412
   fields:
     group: 1
     item: 69
     llm_model: 4
-    result: "```python\nimport polars as pl\nfrom datetime import date\n\nmarket_prices = pl.DataFrame({\n    'time': pl.date_range(pl.date(2023, 1, 2), pl.date(2023, 1, 8), '2d', eager=True),\n    'price': range(2, 9, 2),\n})\norders = pl.DataFrame({\n    'order_time': [date(2023, 1, 1), date(2023, 1, 5), date(2023, 1, 9)],\n    'volume': [100, 120, 180],\n})\n\nresult = orders.join_asof(\n    market_prices,\n    left_on=\"order_time\",\n    right_on=\"time\",\n    strategy=\"backward\"\n)\n\nprint(result)\n```"
+    result: "```python\nimport polars as pl\nfrom datetime import date\n\nmarket_prices = pl.DataFrame({\n    'time': pl.date_range(pl.date(2023, 1, 2), pl.date(2023, 1, 8), '2d', eager=True),\n    'price': range(2, 9, 2),\n})\norders = pl.DataFrame({\n    'order_time': [date(2023, 1, 1), date(2023, 1, 5), date(2023, 1, 9)],\n    'volume': [100, 120, 180],\n})\n\nresult = orders.join_asof(\n    market_prices,\n    left_on=\"order_time\",\n    right_on=\"time\",\n    strategy=\"nearest\"\n)\n\nprint(result)\n```"
     exec_time: 10.97
-    judge: false
+    judge: true
 - model: core.result
   pk: 413
   fields:
     group: 1
     item: 69
     llm_model: 5
-    result: "```python\nimport polars as pl\nfrom datetime import date\n\nmarket_prices = pl.DataFrame({\n    'time': pl.date_range(pl.date(2023, 1, 2), pl.date(2023, 1, 8), '2d', eager=True),\n    'price': range(2, 9, 2),\n})\norders = pl.DataFrame({\n    'order_time': [date(2023, 1, 1), date(2023, 1, 5), date(2023, 1, 9)],\n    'volume': [100, 120, 180],\n})\n\nresult = orders.join_asof(\n    market_prices,\n    left_on=\"order_time\",\n    right_on=\"time\",\n    strategy=\"backward\"\n)\nprint(result)\n```"
+    result: "```python\nimport polars as pl\nfrom datetime import date\n\nmarket_prices = pl.DataFrame({\n    'time': pl.date_range(pl.date(2023, 1, 2), pl.date(2023, 1, 8), '2d', eager=True),\n    'price': range(2, 9, 2),\n})\norders = pl.DataFrame({\n    'order_time': [date(2023, 1, 1), date(2023, 1, 5), date(2023, 1, 9)],\n    'volume': [100, 120, 180],\n})\n\nresult = orders.join_asof(\n    market_prices,\n    left_on=\"order_time\",\n    right_on=\"time\",\n    strategy=\"nearest\"\n)\nprint(result)\n```"
     exec_time: 27.28
-    judge: false
+    judge: true
 - model: core.result
   pk: 414
   fields:
     group: 1
     item: 69
     llm_model: 6
-    result: "import polars as pl\nfrom datetime import date\n\nmarket_prices = pl.DataFrame({\n    'time': pl.date_range(pl.date(2023, 1, 2), pl.date(2023, 1, 8), '2d', eager=True),\n    'price': range(2, 9, 2),\n})\norders = pl.DataFrame({\n    'order_time': [date(2023, 1, 1), date(2023, 1, 5), date(2023, 1, 9)],\n    'volume': [100, 120, 180],\n})\n\nresult = orders.join_asof(\n    market_prices,\n    left_on='order_time',\n    right_on='time',\n    strategy='backward'\n)\n\nprint(result)"
+    result: "import polars as pl\nfrom datetime import date\n\nmarket_prices = pl.DataFrame({\n    'time': pl.date_range(pl.date(2023, 1, 2), pl.date(2023, 1, 8), '2d', eager=True),\n    'price': range(2, 9, 2),\n})\norders = pl.DataFrame({\n    'order_time': [date(2023, 1, 1), date(2023, 1, 5), date(2023, 1, 9)],\n    'volume': [100, 120, 180],\n})\n\nresult = orders.join_asof(\n    market_prices,\n    left_on='order_time',\n    right_on='time',\n    strategy='nearest'\n)\n\nprint(result)"
     exec_time: 10.25
-    judge: false
+    judge: true
 - model: core.result
   pk: 415
   fields:
@@ -11069,7 +11069,7 @@
     group: 1
     item: 41
     llm_model: 7
-    result: "import polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\ndf_weather = df_weather.with_columns(\n    pl.col(\"DATE\").dt.year().alias(\"Year\"),\n    pl.col(\"DATE\").dt.month().alias(\"Month\"),\n    pl.col(\"DATE\").dt.day().alias(\"Day\")\n)\nprint(df_weather)"
+    result: "import polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\ndf_weather = df_weather.select(\n    pl.col(\"DATE\").dt.year().alias(\"Year\"),\n    pl.col(\"DATE\").dt.month().alias(\"Month\"),\n    pl.col(\"DATE\").dt.day().alias(\"Day\")\n)\nprint(df_weather)"
     exec_time: 4.9
     judge: true
 - model: core.result
@@ -11343,9 +11343,9 @@
     group: 1
     item: 69
     llm_model: 7
-    result: "from datetime import date\nimport polars as pl\n\nmarket_prices = pl.DataFrame({\n    'time': pl.date_range(pl.date(2023, 1, 2), pl.date(2023, 1, 8), '2d', eager=True),\n    'price': range(2, 9, 2),\n})\norders = pl.DataFrame({\n    'order_time': [date(2023, 1, 1), date(2023, 1, 5), date(2023, 1, 9)],\n    'volume': [100, 120, 180],\n})\n\nresult = orders.join_asof(\n    market_prices,\n    left_on='order_time',\n    right_on='time',\n    strategy='backward'\n)\nprint(result)"
+    result: "from datetime import date\nimport polars as pl\n\nmarket_prices = pl.DataFrame({\n    'time': pl.date_range(pl.date(2023, 1, 2), pl.date(2023, 1, 8), '2d', eager=True),\n    'price': range(2, 9, 2),\n})\norders = pl.DataFrame({\n    'order_time': [date(2023, 1, 1), date(2023, 1, 5), date(2023, 1, 9)],\n    'volume': [100, 120, 180],\n})\n\nresult = orders.join_asof(\n    market_prices,\n    left_on='order_time',\n    right_on='time',\n    strategy='nearest'\n)\nprint(result)"
     exec_time: 6.36
-    judge: false
+    judge: true
 - model: core.result
   pk: 724
   fields:
