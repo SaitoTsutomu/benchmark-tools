@@ -4,7 +4,19 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 from django.contrib import admin, messages
 from django.db import IntegrityError, models, transaction
-from django.db.models import Avg, Count, QuerySet, TextField
+from django.db.models import (
+    Avg,
+    Case,
+    Count,
+    F,
+    FloatField,
+    Q,
+    QuerySet,
+    TextField,
+    Value,
+    When,
+)
+from django.db.models.functions import Cast
 from django.http import StreamingHttpResponse
 from django.shortcuts import redirect
 from django.urls import path, reverse
@@ -123,12 +135,18 @@ class LlmModelAdmin(BaseModelAdmin):
 class ItemAdmin(BaseModelAdmin):
     """テスト項目"""
 
-    list_display = ("name", "title", "updated_at")
+    list_display = ("name", "title", "display_accuracy", "updated_at")
     list_per_page = 20
     readonly_fields = ("updated_at", "created_at")
     search_fields = ("name", "problem", "answer")
     ordering = ("pk",)
     actions = ("new_group",)
+
+    @classmethod
+    @admin.display(description="正解率", ordering="accuracy_value")
+    def display_accuracy(cls, obj: Item) -> str:
+        v = "--" if obj.accuracy_value is None else f"{obj.accuracy_value:.1%}"
+        return format_html('<span class="block text-right">{}</span>', v)
 
     @admin.action(description="選択したテスト項目で新しいグループを作成")
     def new_group(self, request: HttpRequest, queryset: QuerySet[Item]) -> HttpResponse | None:
@@ -151,6 +169,31 @@ class ItemAdmin(BaseModelAdmin):
         self.message_user(request, "新しいグループを作成しました", level=messages.SUCCESS)
         return redirect("admin:core_group_change", object_id=group.id)
 
+    def get_queryset(self, request: HttpRequest) -> QuerySet[Item]:
+        queryset = super().get_queryset(request)
+        return queryset.annotate(
+            total_result_count=Count("results"),
+            judged_correct_count=Count("results", filter=Q(results__judge=True)),
+        ).annotate(
+            accuracy_value=Case(
+                When(total_result_count=0, then=Value(None)),
+                default=Cast(F("judged_correct_count"), FloatField()) / Cast(F("total_result_count"), FloatField()),
+                output_field=FloatField(),
+            ),
+        )
+
+
+class GroupLlmModelInline(admin.TabularInline):
+    """テストグループとLLMモデル"""
+
+    model = GroupLlmModel
+    autocomplete_fields = ("llm_model",)
+    readonly_fields = ("updated_at", "created_at")
+
+    @classmethod
+    def get_extra(cls, request: HttpRequest, obj: LlmModel | None = None, **_kwargs: Any) -> int:  # ruff: ignore[unused-class-method-argument]
+        return int(obj is None)
+
 
 class GroupItemInline(admin.TabularInline):
     """テストグループとテスト項目"""
@@ -159,17 +202,6 @@ class GroupItemInline(admin.TabularInline):
     extra = 0
     autocomplete_fields = ("item",)
     readonly_fields = ("updated_at", "created_at")
-    classes = ("collapse",)
-
-
-class GroupLlmModelInline(admin.TabularInline):
-    """テストグループとLLMモデル"""
-
-    model = GroupLlmModel
-    extra = 0
-    autocomplete_fields = ("llm_model",)
-    readonly_fields = ("updated_at", "created_at")
-    classes = ("collapse",)
 
 
 @admin.register(Group)
@@ -206,15 +238,15 @@ class GroupAdmin(BaseModelAdmin):
 
     @classmethod
     @admin.display(description="LLM数", ordering="llm_model_count")
-    def llm_model_count(cls, obj: Group) -> int:
+    def llm_model_count(cls, obj: Group) -> str:
         """グループ内のLLM数を返す"""
-        return int(obj.llm_model_count)
+        return format_html('<span class="block text-right">{}</span>', int(obj.llm_model_count))
 
     @classmethod
     @admin.display(description="項目数", ordering="item_count")
-    def item_count(cls, obj: Group) -> int:
+    def item_count(cls, obj: Group) -> str:
         """グループ内のテスト項目数を返す"""
-        return int(obj.item_count)
+        return format_html('<span class="block text-right">{}</span>', int(obj.item_count))
 
     @classmethod
     @admin.display(description="実行")
@@ -362,7 +394,8 @@ class ResultAdmin(BaseModelAdmin):
     @classmethod
     @admin.display(ordering="exec_time", description="実行時間")
     def display_exec_time(cls, obj: Result) -> str:
-        return "--" if obj.exec_time is None else f"{obj.exec_time:.1f}"
+        v = "--" if obj.exec_time is None else f"{obj.exec_time:.1f}"
+        return format_html('<span class="block text-right">{}</span>', v)
 
     @admin.action(description="選択したテスト結果をCSVでダウンロード")
     def download_csv(self, _request: HttpRequest, queryset: QuerySet[Result]) -> StreamingHttpResponse:  # ruff:ignore[no-self-use]
