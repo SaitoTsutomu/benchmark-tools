@@ -126,7 +126,7 @@
   fields:
     name: study_polars2_1.1.4
     title: 問題 1.1.4 基本情報の確認
-    problem: '`df_titanic`の形状、要素の型のリスト、全列名を、それぞれ変数`ans1`、`ans2`、`ans3`に代入してください。
+    problem: '`df_titanic`の形状、全要素の型、全列名を、それぞれ変数`ans1`、`ans2`、`ans3`に代入してください。
 
       以下のコードを完成し、追加したコードのみを回答してください。
 
