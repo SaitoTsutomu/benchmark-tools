@@ -293,11 +293,11 @@ class GroupAdmin(BaseModelAdmin):
 class ResultAdmin(BaseModelAdmin):
     """テスト結果"""
 
-    list_display = ("group", "item", "llm_model", "judge", "display_exec_time", "updated_at")
+    list_display = ("group", "item", "llm_model", "judge", "display_exec_time", "tool_calls", "updated_at")
     list_per_page = 20
     readonly_fields = ("updated_at", "created_at")
     list_filter_submit = True
-    list_filter_sheet = False  # フィルターを常に表示
+    # list_filter_sheet = False  # フィルターを常に表示
     list_filter = (
         ("llm_model", RelatedCheckboxFilter),
         ("group", RelatedCheckboxFilter),
@@ -431,13 +431,15 @@ class ResultAdmin(BaseModelAdmin):
         for result in results:
             answer = normalize_text(result.item.answer)
             try:
-                result.result, result.exec_time = run_single_benchmark(item=result.item, llm_model=result.llm_model)
+                result.result, result.exec_time, result.tool_calls = run_single_benchmark(
+                    item=result.item, llm_model=result.llm_model
+                )
                 result.judge = check_judge(result.item.answer_code, result.item.re_output, answer, result.result)
             except BenchmarkExecutionError as e:
                 logger.warning("%s", e)
                 result.result, result.exec_time = "", None
                 result.judge = None
-        Result.objects.bulk_update(results, ["result", "exec_time", "judge"])
+        Result.objects.bulk_update(results, ["result", "exec_time", "tool_calls", "judge"])
         queryset.update(updated_at=timezone.now())
         self.message_user(request, f"{len(queryset)}件再実行しました")
 

@@ -73,7 +73,7 @@
   fields:
     name: study_polars2_1.1.1
     title: 問題 1.1.1 Polarsのバージョン確認
-    problem: 'Polarsのバージョンを出力してください。
+    problem: 'Polarsのバージョンのみを出力してください。
 
       以下のコードを完成し、完成したコード全体のみを回答してください。
 

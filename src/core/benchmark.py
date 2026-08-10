@@ -59,7 +59,7 @@ def execute_python(code: str) -> str:
     return f"returncode={rc}\n--- stdout ---\n{stdout}\n--- stderr ---\n{stderr}"
 
 
-def run_single_benchmark(item: Item, llm_model: LlmModel) -> tuple[str, float]:
+def run_single_benchmark(item: Item, llm_model: LlmModel) -> tuple[str, float, int]:
     """単一ベンチマークを実行し、応答と実行時間を返す"""
     tools: list[Tool] = []
     instructions = "コードだけ出力すること。コード以外禁止。"
@@ -85,7 +85,7 @@ def run_single_benchmark(item: Item, llm_model: LlmModel) -> tuple[str, float]:
         raise BenchmarkExecutionError from e
     exec_time = round(perf_counter() - start, 2)
     logger.info("Executed %s %s", item.name, item.title)
-    return result.output, exec_time
+    return result.output, exec_time, result.usage.tool_calls
 
 
 def run_code(code: str) -> tuple[int, str, str]:
@@ -162,9 +162,10 @@ def run_group_benchmark(groups: list[Group]) -> BenchmarkRunSummary:
             for llm_model in llm_models:
                 result = ""
                 exec_time = None
+                tool_calls = None
                 judge = None
                 try:
-                    result, exec_time = run_single_benchmark(item=item, llm_model=llm_model)
+                    result, exec_time, tool_calls = run_single_benchmark(item=item, llm_model=llm_model)
                     judge = check_judge(item.answer_code, item.re_output, answer, result)
                 except subprocess.TimeoutExpired as e:
                     logger.warning("%s", e)
@@ -178,6 +179,7 @@ def run_group_benchmark(groups: list[Group]) -> BenchmarkRunSummary:
                     llm_model=llm_model,
                     result=result,
                     exec_time=exec_time,
+                    tool_calls=tool_calls,
                     judge=judge,
                 )
                 created_results += 1
