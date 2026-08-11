@@ -134,7 +134,7 @@
 
       import polars as pl
 
-      _file = "../data/titanic_train.csv"
+      _file = "data/titanic_train.csv"
 
       df_titanic = pl.read_csv(_file)
 
@@ -159,7 +159,7 @@
 
       import polars as pl
 
-      _file = "../data/titanic_train.csv"
+      _file = "data/titanic_train.csv"
 
       df_titanic = pl.read_csv(_file)
 
