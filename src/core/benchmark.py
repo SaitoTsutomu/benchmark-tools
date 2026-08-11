@@ -66,6 +66,7 @@ def run_single_benchmark(item: Item, llm_model: LlmModel) -> tuple[str, float, i
     if llm_model.can_execute_python:
         tools.append(execute_python)
         instructions += (
+            "「追加したコードのみを回答」と指定された場合を除いて、"
             "作成したPythonコードをツールexecute_pythonで実行しエラーがないかを確認すること。"
             "execute_pythonでは入力データは用意されている。"
         )
