@@ -427,8 +427,7 @@ class ResultAdmin(BaseModelAdmin):
     @admin.action(description="選択したテスト結果を再実行")
     def run_benchmark(self, request: HttpRequest, queryset: QuerySet[Result]) -> None:
         """選択したテスト結果を再実行"""
-        results = [*queryset]
-        for result in results:
+        for result in queryset:
             answer = normalize_text(result.item.answer)
             try:
                 result.result, result.exec_time, result.tool_calls = run_single_benchmark(
@@ -437,10 +436,10 @@ class ResultAdmin(BaseModelAdmin):
                 result.judge = check_judge(result.item.answer_code, result.item.re_output, answer, result.result)
             except BenchmarkExecutionError as e:
                 logger.warning("%s", e)
-                result.result, result.exec_time = "", None
-                result.judge = None
-        Result.objects.bulk_update(results, ["result", "exec_time", "tool_calls", "judge"])
-        queryset.update(updated_at=timezone.now())
+                result.result = ""
+                result.exec_time = result.tool_calls = result.judge = None
+            result.updated_at = timezone.now()
+            result.save()
         self.message_user(request, f"{len(queryset)}件再実行しました")
 
     @admin.action(description="選択したテスト結果を再判定")
