@@ -3,9 +3,9 @@ authors = [
   {name = "Saito Tsutomu", email = "tsutomu7@hotmail.co.jp"},
 ]
 dependencies = [
-  "django>=6.0",
-  "django-unfold>=0.99",
-  "pydantic-ai>=2.14.1",
+  "django>=6.1",
+  "django-unfold>=0.104",
+  "pydantic-ai>=2.27",
 ]
 description = "LLM Benchmark tool"
 license = "Apache-2.0"
@@ -19,8 +19,8 @@ version = "0.1.0"
 dev = [
   "django-stubs>=6.0",
   "jupyter>=1.1.1",
-  "polars[numpy,pandas,plot,pyarrow]>=1.41",
-  "pytest-django>=4.12",
+  "polars[numpy,pandas,plot,pyarrow]>=1.43",
+  "pytest-django>=4.14",
 ]
 
 [tool.taskipy.tasks]
