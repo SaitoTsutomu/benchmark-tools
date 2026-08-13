@@ -1093,7 +1093,7 @@
   fields:
     name: study_polars2_3.1.10
     title: 問題 3.1.10 全体の集計
-    problem: "`df_titanic`を次の条件で修正しその2列をprintで出力してください。\n* 全体の平均年齢と最高運賃を計算する（年齢は列Age、運賃は列Fare）\n  * 列名を`TotalAverageAge`と`TotalMaxFare`とする\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\n```"
+    problem: "`df_titanic`を次の条件で修正しprintで出力してください。\n* 全体の平均年齢と最高運賃を計算する（年齢は列Age、運賃は列Fare）\n  * 列名を`TotalAverageAge`と`TotalMaxFare`とし、その2列だけにする。\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\n```"
     answer_code: "import polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\nans = df_titanic.select(\n    TotalAverageAge=pl.col(\"Age\").mean(),\n    TotalMaxFare=pl.col(\"Fare\").max(),\n)\nprint(ans)"
     re_output: ''
     answer: ''
@@ -1111,7 +1111,7 @@
   fields:
     name: study_polars2_3.2.2
     title: 問題 3.2.2 四半期ごとの集計
-    problem: "`df_weather`を次の条件で修正しprintで出力してください。\n* 四半期 (3ヶ月) ごとにグループ化し、各四半期の降水量 (PRCP) の合計を計算する\n  * 列`DATE`を日付として使う\n  * 列名を`TotalPRCP`とする\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\n```"
+    problem: "`df_weather`を次の条件で修正しprintで出力してください。\n* 四半期 (3ヶ月) ごとにグループ化し、各四半期の降水量 (PRCP) の合計を計算する\n  * 1列目は列`DATE`とし、3ヶ月の初日\n  * 2列目は列名を`TotalPRCP`とし、PRCPの3ヶ月分の合計\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\n```"
     answer_code: "import polars as pl\n_file = \"data/NYC_Central_Park_weather_1869-2022.csv\"\ndf_weather = pl.read_csv(_file).with_columns(pl.col(\"DATE\").str.to_date())\nans = df_weather.group_by_dynamic(\n    index_column=\"DATE\",\n    every=\"3mo\",\n    period=\"3mo\",  # ウィンドウの期間(省略可)\n    closed=\"left\",  # ウィンドウの開始点を含む(省略可)\n).agg(TotalPRCP=pl.col(\"PRCP\").sum())\nprint(ans)"
     re_output: ''
     answer: ''
@@ -1688,7 +1688,7 @@
   fields:
     name: study_polars2_5.2.1
     title: 問題 5.2.1 SQLContextにテーブル登録
-    problem: '`df_titanic`をLazyDataFrameにしてから、SQLContext(`ctx`)にtitanicという名前で登録してください。
+    problem: '`df_titanic`をSQLContext(`ctx`)にtitanicという名前で登録してください。
 
       以下のコードを完成し、追加したコードのみを回答してください。
 
@@ -1705,7 +1705,7 @@
       ```'
     answer_code: ''
     re_output: ''
-    answer: ctx.register("titanic", df_titanic.lazy())
+    answer: ctx.register("titanic", df_titanic)
 - model: core.item
   pk: 103
   fields:
