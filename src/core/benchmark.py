@@ -83,6 +83,7 @@ def run_single_benchmark(item: Item, llm_model: LlmModel) -> tuple[str, float, i
     try:
         result = agent.run_sync(item.problem)
     except (ModelAPIError, AgentRunError) as e:
+        logger.warning("%s", e)
         raise BenchmarkExecutionError from e
     exec_time = round(perf_counter() - start, 2)
     logger.info("Executed %s %s", item.name, item.title)
@@ -186,3 +187,15 @@ def run_group_benchmark(groups: list[Group]) -> BenchmarkRunSummary:
                 created_results += 1
 
     return BenchmarkRunSummary(created_results=created_results, failed_requests=failed_requests)
+
+
+def run_group_empty_result(groups: list[Group]) -> list[Result]:
+    """テストグループの結果を最低1件にする"""
+    results: list[Result] = []
+    for group in groups:
+        for gr_llm_model in group.group_llm_models.all():
+            for gr_item in group.group_items.all():
+                if not group.results.filter(llm_model=gr_llm_model.llm_model, item_id=gr_item.item).exists():
+                    results.append(Result(group=group, llm_model=gr_llm_model.llm_model, item=gr_item.item, result=""))
+    Result.objects.bulk_create(results)
+    return results

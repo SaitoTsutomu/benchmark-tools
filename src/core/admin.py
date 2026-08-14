@@ -31,6 +31,7 @@ from core.benchmark import (
     check_judge,
     normalize_text,
     run_group_benchmark,
+    run_group_empty_result,
     run_single_benchmark,
 )
 from core.models import Group, GroupItem, GroupLlmModel, Item, LlmModel, Result
@@ -214,7 +215,7 @@ class GroupAdmin(BaseModelAdmin):
     search_fields = ("name",)
     ordering = ("name",)
     inlines = (GroupLlmModelInline, GroupItemInline)
-    actions = ("run_benchmark",)
+    actions = ("run_benchmark", "run_empty_result")
 
     def get_urls(self) -> list[URLPattern]:
         """管理画面用の追加URLを返す"""
@@ -283,6 +284,16 @@ class GroupAdmin(BaseModelAdmin):
         else:
             self.message_user(request, f"ベンチマークを実行しました。全 {summary.created_results} 件")
 
+        query: dict[str, int] = {}
+        if queryset.count() == 1:
+            query["group__id__exact"] = queryset.first().id
+        return redirect(reverse("admin:core_result_changelist", query=query))
+
+    @admin.action(description="選択したテストグループで空の結果を作成")
+    def run_empty_result(self, request: HttpRequest, queryset: QuerySet[Group]) -> HttpResponse | None:
+        """選択したテストグループで空の結果を作成"""
+        results = run_group_empty_result([*queryset])
+        self.message_user(request, f"空の結果を作成しました。全 {len(results)} 件")
         query: dict[str, int] = {}
         if queryset.count() == 1:
             query["group__id__exact"] = queryset.first().id
