@@ -307,8 +307,7 @@ class ResultAdmin(BaseModelAdmin):
     list_display = ("group", "item", "llm_model", "judge", "display_exec_time", "tool_calls", "updated_at")
     list_per_page = 20
     readonly_fields = ("updated_at", "created_at")
-    list_filter_submit = True
-    # list_filter_sheet = False  # フィルターを常に表示
+    list_filter_submit = True  # Falseにするとフィルターを常に表示
     list_filter = (
         ("llm_model", RelatedCheckboxFilter),
         ("group", RelatedCheckboxFilter),

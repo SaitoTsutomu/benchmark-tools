@@ -28,7 +28,8 @@ def group() -> Group:
 def test_run_group_benchmark_creates_results(run_sync_mock: Mock, getenv_mock: Mock, group: Group) -> None:
     """正常系でResultが作成されることを検証する"""
     # Arrange
-    run_sync_mock.return_value = SimpleNamespace(output="2")
+    usage = SimpleNamespace(tool_calls=1)
+    run_sync_mock.return_value = SimpleNamespace(output="2", usage=usage)
 
     # Act
     summary = run_group_benchmark([group])

@@ -954,7 +954,7 @@
   fields:
     name: study_polars2_2.3.9
     title: 問題 2.3.9 カテゴリ型(.cat)
-    problem: '`df_titanic`の列`Embarked`をカテゴリカル型に変換しprintで出力してください。
+    problem: '`df_titanic`の列`Embarked`をカテゴリカル型に変換し他の列はそのままprintで出力してください。
 
       以下のコードを完成し、完成したコード全体のみを回答してください。
 
@@ -980,7 +980,7 @@
       * 列`Pclass`を`1st`、`2nd`、`3rd`という値のカテゴリカル型に変換にする
 
 
-      最初の3行が下記のようになること。
+      出力は下記のようになる。
 
 
       | PassengerId | Survived | Pclass | ...  |
@@ -992,6 +992,10 @@
       |           2 |        1 | "1st"  | ...  |
 
       |           3 |        1 | "3rd"  | ...  |
+
+      |         ... |      ... | ...    | ...  |
+
+
 
       以下のコードを完成し、完成したコード全体のみを回答してください。
 
@@ -1057,7 +1061,7 @@
   fields:
     name: study_polars2_3.1.6
     title: 問題 3.1.6 ユニーク数
-    problem: "`df_titanic`を次の条件で修正しprintで出力してください。\n* 各出港地 (Embarked) から乗船した乗客の客室クラス (Pclass) の種類の数を数える\n  * 列名を`UniquePclassCount`とする\n* 列`Embarked`で昇順にソートする\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\n```"
+    problem: "`df_titanic`を次の条件で修正しprintで出力してください。\n* 各出港地 (Embarked) ごとに、客室クラス (Pclass) の種類数\n  * 列名を`UniquePclassCount`とする\n* 列`Embarked`で昇順にソートする\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\n```"
     answer_code: "import polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\nans = (\n    df_titanic.group_by(\"Embarked\")\n    .agg(UniquePclassCount=pl.col(\"Pclass\").n_unique())\n    .sort(\"Embarked\")\n)\nprint(ans)"
     re_output: ''
     answer: ''
@@ -1174,7 +1178,7 @@
   fields:
     name: study_polars2_3.4.3
     title: 問題 3.4.3 完全外部結合
-    problem: "`df_a`と`df_b`を次の条件で修正しprintで出力してください。\n* 完全外部結合する\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\ndf_a = pl.DataFrame(\n    {\n        \"key\": [1, 2, 3],\n        \"value_a\": [\"a1\", \"a2\", \"a3\"],\n    }\n)\ndf_b = pl.DataFrame(\n    {\n        \"key\": [3, 4, 1],\n        \"value_b\": [\"b3\", \"b4\", \"b1\"],\n    }\n)\n```"
+    problem: "`df_a`と`df_b`を次の条件で修正しprintで出力してください。\n* 完全外部結合する（4列になる）\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\ndf_a = pl.DataFrame(\n    {\n        \"key\": [1, 2, 3],\n        \"value_a\": [\"a1\", \"a2\", \"a3\"],\n    }\n)\ndf_b = pl.DataFrame(\n    {\n        \"key\": [3, 4, 1],\n        \"value_b\": [\"b3\", \"b4\", \"b1\"],\n    }\n)\n```"
     answer_code: "import polars as pl\ndf_a = pl.DataFrame(\n    {\n        \"key\": [1, 2, 3],\n        \"value_a\": [\"a1\", \"a2\", \"a3\"],\n    }\n)\ndf_b = pl.DataFrame(\n    {\n        \"key\": [3, 4, 1],\n        \"value_b\": [\"b3\", \"b4\", \"b1\"],\n    }\n)\nprint(df_a.join(df_b, on=\"key\", how=\"full\"))"
     re_output: ''
     answer: ''
@@ -1524,7 +1528,7 @@
   fields:
     name: study_polars2_4.3.6
     title: 問題 4.3.6 JSONから構造体
-    problem: "`df_json`を次の条件で修正し、先頭10行をprintしてください。\n* JSON文字列の列`ItemJson`を、構造体に変換する\n  * 列名を`ItemStruct`とする\n  * 構造体の型として、変数`dtype`の値を用いる\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\ndf_json = pl.DataFrame(\n    {\n        \"OrderID\": [101, 102, 103],\n        \"ItemJson\": [\n            '{\"name\": \"Laptop\", \"price\": 1200}',\n            '{\"name\": \"Mouse\", \"price\": 25}',\n            '{\"name\": \"Keyboard\", \"price\": 75}',\n        ],\n    }\n)\ndtype = pl.Struct([\n    pl.Field(\"name\", pl.String),\n    pl.Field(\"price\", pl.Int64),\n])\n```"
+    problem: "`df_json`を次の条件で修正しprintで出力してください。\n* JSON文字列の列`ItemJson`から構造体に変換した列を作成し追加する\n  * 列名を`ItemStruct`とする\n  * 構造体の型として、変数`dtype`の値を用いる\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\ndf_json = pl.DataFrame(\n    {\n        \"OrderID\": [101, 102, 103],\n        \"ItemJson\": [\n            '{\"name\": \"Laptop\", \"price\": 1200}',\n            '{\"name\": \"Mouse\", \"price\": 25}',\n            '{\"name\": \"Keyboard\", \"price\": 75}',\n        ],\n    }\n)\ndtype = pl.Struct([\n    pl.Field(\"name\", pl.String),\n    pl.Field(\"price\", pl.Int64),\n])\n```"
     answer_code: "import polars as pl\ndf_json = pl.DataFrame(\n    {\n        \"OrderID\": [101, 102, 103],\n        \"ItemJson\": [\n            '{\"name\": \"Laptop\", \"price\": 1200}',\n            '{\"name\": \"Mouse\", \"price\": 25}',\n            '{\"name\": \"Keyboard\", \"price\": 75}',\n        ],\n    }\n)\ndtype = pl.Struct([\n    pl.Field(\"name\", pl.String),\n    pl.Field(\"price\", pl.Int64),\n])\ndf_struct = df_json.with_columns(\n    ItemStruct=pl.col(\"ItemJson\").str.json_decode(dtype),\n)\nprint(df_struct[:10])"
     re_output: ''
     answer: ''
@@ -1569,7 +1573,7 @@
   fields:
     name: study_polars2_4.4.4
     title: 問題 4.4.4 グループごとに関数を適用 (map_groups)
-    problem: "`_df`を列`Group`でグループ化し、グループごとに関数max_rowを適用してprintで出力してください。\n* `maintain_order=True`を使うこと\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_df = pl.DataFrame({\n    \"Group\": [\"a\", \"a\", \"b\", \"b\", \"a\"],\n    \"Val\": [1, 3, 2, 5, 4],\n})\ndef max_row(df: pl.DataFrame)->pl.DataFrame:\n    return df.max()\n```"
+    problem: "`_df`を列`Group`でグループ化し、グループごとに関数max_rowを適用した結果をprintで出力してください。\n* `maintain_order=True`を使うこと\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_df = pl.DataFrame({\n    \"Group\": [\"a\", \"a\", \"b\", \"b\", \"a\"],\n    \"Val\": [1, 3, 2, 5, 4],\n})\ndef max_row(df: pl.DataFrame)->pl.DataFrame:\n    return df.max()\n```"
     answer_code: "import polars as pl\n_df = pl.DataFrame({\n    \"Group\": [\"a\", \"a\", \"b\", \"b\", \"a\"],\n    \"Val\": [1, 3, 2, 5, 4],\n})\ndef max_row(df: pl.DataFrame)->pl.DataFrame:\n    return df.max()\nprint(_df.group_by(\"Group\", maintain_order=True).map_groups(max_row))"
     re_output: ''
     answer: ''

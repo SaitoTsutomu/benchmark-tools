@@ -71,7 +71,8 @@ def run_single_benchmark(item: Item, llm_model: LlmModel) -> tuple[str, float, i
             "execute_pythonでは入力データは用意されている。"
         )
     api_key = _resolve_api_key(llm_model)
-    model = OpenAIChatModel(llm_model.model, provider=OpenAIProvider(llm_model.base_url, api_key=api_key))
+    provider = OpenAIProvider(llm_model.base_url, api_key=api_key)
+    model = OpenAIChatModel(llm_model.model, provider=provider)
     capabilities = [Thinking(effort=llm_model.effort)] if llm_model.effort else []
     agent = Agent(
         model=model,
@@ -196,6 +197,12 @@ def run_group_empty_result(groups: list[Group]) -> list[Result]:
         for gr_llm_model in group.group_llm_models.all():
             for gr_item in group.group_items.all():
                 if not group.results.filter(llm_model=gr_llm_model.llm_model, item_id=gr_item.item).exists():
-                    results.append(Result(group=group, llm_model=gr_llm_model.llm_model, item=gr_item.item, result=""))
+                    result = Result(
+                        group=group,
+                        llm_model=gr_llm_model.llm_model,
+                        item=gr_item.item,
+                        result="",
+                    )
+                    results.append(result)
     Result.objects.bulk_create(results)
     return results
