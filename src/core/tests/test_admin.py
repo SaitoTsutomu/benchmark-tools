@@ -43,7 +43,7 @@ def test_group_admin_display_run_links_to_run_benchmark_view() -> None:
     group = Group.objects.create(name="group-1")
 
     # Act
-    html = str(GroupAdmin.display_run(group))
+    html = GroupAdmin.display_run(group)
 
     # Assert
     url = reverse("admin:core_group_run_benchmark", args=(group.pk,))
