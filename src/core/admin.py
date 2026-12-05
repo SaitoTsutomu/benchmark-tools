@@ -409,7 +409,7 @@ class ResultAdmin(BaseModelAdmin):
 
     @admin.action(description="選択したテスト結果をCSVでダウンロード")
     def download_csv(self, _request: HttpRequest, queryset: QuerySet[Result]) -> StreamingHttpResponse:  # ruff:ignore[no-self-use]
-        target_fields = {"group", "item", "llm_model", "exec_time", "judge"}
+        target_fields = {"group", "item", "llm_model", "result", "exec_time", "judge"}
         return generate_csv_response(Result, target_fields, queryset, "result.csv")
 
     @admin.action(description="選択した中のテスト項目で新しいグループを作成")
