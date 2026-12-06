@@ -311,7 +311,7 @@
   fields:
     name: study_polars2_1.2.1
     title: 問題 1.2.1 特定の列の選択
-    problem: '`df_titanic`の`Name`、`Age`、`Sex`列を選択しprintで出力してください。
+    problem: '`df_titanic`の`Name`、`Age`、`Sex`列を選択し、結果全体をprintで出力してください。
 
       以下のコードを完成し、完成したコード全体のみを回答してください。
 
@@ -338,7 +338,7 @@
   fields:
     name: study_polars2_1.2.2
     title: 問題 1.2.2 式 (Expression)
-    problem: '`df_titanic`の`Name`、`Age`、`Sex`列を式 (Expression) を使って選択しprintで出力してください。
+    problem: '`df_titanic`の`Name`、`Age`、`Sex`列を式 (Expression) を使って選択し、結果全体をprintで出力してください。
 
       以下のコードを完成し、完成したコード全体のみを回答してください。
 
@@ -365,7 +365,7 @@
   fields:
     name: study_polars2_1.2.3
     title: 問題 1.2.3 データ型で選択
-    problem: '`df_titanic`のすべての数値型（整数と浮動小数点数）の列を選択しprintで出力してください。
+    problem: '`df_titanic`のすべての数値型（整数と浮動小数点数）の列を選択し、結果全体をprintで出力してください。
 
       以下のコードを完成し、完成したコード全体のみを回答してください。
 
@@ -396,7 +396,7 @@
   fields:
     name: study_polars2_1.2.4
     title: 問題 1.2.4 正規表現で列を選択
-    problem: '`df_titanic`の`P`で始まる列名を持つすべての列を選択しprintで出力してください。
+    problem: '`df_titanic`の`P`で始まる列名を持つすべての列を選択し、結果全体をprintで出力してください。
 
       以下のコードを完成し、完成したコード全体のみを回答してください。
 
@@ -423,7 +423,7 @@
   fields:
     name: study_polars2_1.2.5
     title: 問題 1.2.5 フィルタリング
-    problem: '`df_titanic`の30歳より年上の乗客を抽出しprintで出力してください。
+    problem: '`df_titanic`の30歳より年上の乗客を抽出し、結果全体をprintで出力してください。
 
       年齢は`Age`列に入っています。
 
@@ -452,7 +452,7 @@
   fields:
     name: study_polars2_1.2.6
     title: 問題 1.2.6 ANDでフィルタリング
-    problem: '`df_titanic`の30歳より年上で、かつ女性の乗客を抽出しprintで出力してください。
+    problem: '`df_titanic`の30歳より年上で、かつ女性の乗客を抽出し、結果全体をprintで出力してください。
 
       年齢は`Age`列に、性別は`Sex`列に入っています。女性は`"female"`です。
 
@@ -475,7 +475,7 @@
   fields:
     name: study_polars2_1.2.7
     title: 問題 1.2.7 ORでフィルタリング
-    problem: '`df_titanic`の10歳未満の子供、または60歳以上の高齢者を抽出しprintで出力してください。
+    problem: '`df_titanic`の10歳未満の子供、または60歳以上の高齢者を抽出し、結果全体をprintで出力してください。
 
       年齢は`Age`列に入っています。
 
@@ -498,7 +498,7 @@
   fields:
     name: study_polars2_1.2.8
     title: 問題 1.2.8 is_inでフィルタリング
-    problem: '`df_titanic`の出港地(`Embarked`)が`C`(Cherbourg)または`Q`(Queenstown)の乗客を抽出しprintで出力してください。
+    problem: '`df_titanic`の出港地(`Embarked`)が`C`(Cherbourg)または`Q`(Queenstown)の乗客を抽出し、結果全体をprintで出力してください。
 
       以下のコードを完成し、完成したコード全体のみを回答してください。
 
@@ -525,7 +525,7 @@
   fields:
     name: study_polars2_1.2.9
     title: 問題 1.2.9 1つの列でソート
-    problem: '`df_titanic`を年齢(`Age`)の昇順でソートしprintで出力してください。
+    problem: '`df_titanic`を年齢(`Age`)の昇順でソートし、結果全体をprintで出力してください。
 
       * 引数`maintain_order=True`をつけること
 
@@ -554,7 +554,7 @@
   fields:
     name: study_polars2_1.2.10
     title: 問題 1.2.10 複数列でソート
-    problem: '`df_titanic`を客室クラス(`Pclass`)の昇順、次に年齢(`Age`)の降順でソートしprintで出力してください。
+    problem: '`df_titanic`を客室クラス(`Pclass`)の昇順、次に年齢(`Age`)の降順でソートし、結果全体をprintで出力してください。
 
       * 引数`maintain_order=True`をつけること
 
@@ -577,7 +577,7 @@
   fields:
     name: study_polars2_2.1.1
     title: 問題 2.1.1 列の追加
-    problem: '`df_titanic`の列`Age`を2倍にした列`Age2`を追加しprintで出力してください。
+    problem: '`df_titanic`の列`Age`を2倍にした列`Age2`を追加し、全体をprintで出力してください。
 
       以下のコードを完成し、完成したコード全体のみを回答してください。
 
@@ -598,7 +598,7 @@
   fields:
     name: study_polars2_2.1.2
     title: 問題 2.1.2 定数値の列を追加
-    problem: '`df_titanic`にすべての値が`Titanic`という文字列である列`Ship`を追加しprintで出力してください。
+    problem: '`df_titanic`にすべての値が`Titanic`という文字列である列`Ship`を追加し、全体をprintで出力してください。
 
       以下のコードを完成し、完成したコード全体のみを回答してください。
 
@@ -619,7 +619,7 @@
   fields:
     name: study_polars2_2.1.3
     title: 問題 2.1.3 複数列の追加
-    problem: '`df_titanic`に下記の2列を追加しprintで出力してください。
+    problem: '`df_titanic`に下記の2列を追加し、全体をprintで出力してください。
 
       * `FamilySize`: `SibSp + Parch + 1`
 
@@ -644,7 +644,7 @@
   fields:
     name: study_polars2_2.1.4
     title: 問題 2.1.4 列の変更
-    problem: '`df_titanic`を下記のように修正しprintで出力してください。
+    problem: '`df_titanic`を下記のように修正し、全体をprintで出力してください。
 
       * 列`Fare`の値をポンドから円に換算し、新しい列`FareJPY`とする（1ポンド=150円と仮定）。
 
@@ -690,7 +690,7 @@
   fields:
     name: study_polars2_2.1.6
     title: 問題 2.1.6 欠損値
-    problem: '`df_titanic`の列Ageの欠損値を全体の平均年齢で埋めてprintで出力してください。
+    problem: '`df_titanic`の列Ageの欠損値を全体の平均年齢で埋めて、全体をprintで出力してください。
 
       以下のコードを完成し、完成したコード全体のみを回答してください。
 
@@ -711,7 +711,7 @@
   fields:
     name: study_polars2_2.1.7
     title: 問題 2.1.7 行方向の計算
-    problem: '`df_titanic`を次の条件で修正しprintで出力してください。
+    problem: '`df_titanic`を次の条件で修正し、全体をprintで出力してください。
 
       * 列名を`MaxFamilyMember`とし、行ごとに「列`SibSp`と列`Parch`の最大値」の列を追加
 
@@ -734,7 +734,7 @@
   fields:
     name: study_polars2_2.1.8
     title: 問題 2.1.8 列名の変更
-    problem: '`df_titanic`を次の条件で修正しprintで出力してください。
+    problem: '`df_titanic`を次の条件で修正し、全体をprintで出力してください。
 
       * 列`PassengerId`の名前を`ID`に変更する
 
@@ -765,7 +765,7 @@
   fields:
     name: study_polars2_2.1.9
     title: 問題 2.1.9 全数値列の変更
-    problem: '`df_titanic`を次の条件で修正しprintで出力してください。
+    problem: '`df_titanic`を次の条件で修正し、全体をprintで出力してください。
 
       * すべての浮動小数点数型の列の値を小数点以下第一位で丸める
 
@@ -790,7 +790,7 @@
   fields:
     name: study_polars2_2.1.10
     title: 問題 2.1.10 列の並べ替え
-    problem: '`df_titanic`を次の条件で修正しprintで出力してください。
+    problem: '`df_titanic`を次の条件で修正し、全体をprintで出力してください。
 
       * 列`Survived`、列`Pclass`、列`Name`、列`Sex`、列`Age`の順に列を並べ替え、残りの列をその後ろに配置する
 
@@ -823,7 +823,7 @@
   fields:
     name: study_polars2_2.2.1
     title: 問題 2.2.1 条件で列の追加
-    problem: "`df_titanic`を次の条件で修正しprintで出力してください。\n* 列`Age`に基づいて、18歳未満なら`Child`、18歳以上なら`Adult`とする\n  * 列名を`AgeGroup`とする\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\n```"
+    problem: "`df_titanic`を次の条件で修正し、全体をprintで出力してください。\n* 列`Age`に基づいて、18歳未満なら`Child`、18歳以上なら`Adult`とする\n  * 列名を`AgeGroup`とする\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\n```"
     answer_code: "import polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\nans = df_titanic.with_columns(\n    AgeGroup=pl.when(pl.col(\"Age\") < 18)\n    .then(pl.lit(\"Child\"))\n    .otherwise(pl.lit(\"Adult\"))\n)\nprint(ans)"
     re_output: ''
     answer: ''
@@ -832,7 +832,7 @@
   fields:
     name: study_polars2_2.2.2
     title: 問題 2.2.2 複数条件の連鎖
-    problem: "`df_titanic`を次の条件で修正しprintで出力してください。\n* 列`Age`に基づいて、12歳未満なら`Child`、12歳以上60歳未満は`Adult`、60歳以上は`Senior`とする\n  * 列名を`AgeCategory`とする\n  * Ageがnullならnullにすること\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\n```"
+    problem: "`df_titanic`を次の条件で修正し、全体をprintで出力してください。\n* 列`Age`に基づいて、12歳未満なら`Child`、12歳以上60歳未満は`Adult`、60歳以上は`Senior`とする\n  * 列名を`AgeCategory`とする\n  * Ageがnullならnullにすること\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\n```"
     answer_code: "import polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\nans = df_titanic.with_columns(\n    AgeCategory=pl.when(pl.col(\"Age\") < 12)\n    .then(pl.lit(\"Child\"))\n    .when(pl.col(\"Age\") < 60)\n    .then(pl.lit(\"Adult\"))\n    .when(pl.col(\"Age\") >= 60)\n    .then(pl.lit(\"Senior\"))\n    .otherwise(None)\n)\nprint(ans)"
     re_output: ''
     answer: ''
@@ -841,7 +841,7 @@
   fields:
     name: study_polars2_2.2.3
     title: 問題 2.2.3 then/otherwiseに式
-    problem: "`df_titanic`を次の条件で修正しprintで出力してください。\n* 列`Sex`が\"female\"なら列`Fare`そのままの値、\"male\"なら列`Fare`の10%増しの値とする\n  * 列名を`AdjustedFare`とする\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\n```"
+    problem: "`df_titanic`を次の条件で修正し、全体をprintで出力してください。\n* 列`Sex`が\"female\"なら列`Fare`そのままの値、\"male\"なら列`Fare`の10%増しの値とする\n  * 列名を`AdjustedFare`とする\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\n```"
     answer_code: "import polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\nans = df_titanic.with_columns(\n    AdjustedFare=pl.when(pl.col(\"Sex\") == \"female\")\n    .then(pl.col(\"Fare\"))\n    .otherwise(pl.col(\"Fare\") * 1.1)\n)\nprint(ans)"
     re_output: ''
     answer: ''
@@ -850,7 +850,7 @@
   fields:
     name: study_polars2_2.2.4
     title: 問題 2.2.4 条件に合わない値をnull
-    problem: "`df_titanic`を次の条件で修正しprintで出力してください。\n* 列`Fare`が50以上の乗客の年齢（Age）を値とする（それ以外をnull）\n  * 列名を`HighFareAge`とする\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\n```"
+    problem: "`df_titanic`を次の条件で修正し、全体をprintで出力してください。\n* 列`Fare`が50以上の乗客の年齢（Age）を値とする（それ以外をnull）\n  * 列名を`HighFareAge`とする\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\n```"
     answer_code: "import polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\nans = df_titanic.with_columns(\n    HighFareAge=pl.when(pl.col(\"Fare\") >= 50).then(\"Age\")\n)\nprint(ans)"
     re_output: ''
     answer: ''
@@ -859,7 +859,7 @@
   fields:
     name: study_polars2_2.2.5
     title: 問題 2.2.5 複数列の条件の組み合わせ
-    problem: "`df_titanic`を次の条件で修正しprintで出力してください。\n* 列`Pclass`が1で、かつ列`Embarked`が\"S\"の乗客に\"Elite\"という称号を与え、それ以外を\"Common\"とする\n  * 列名を`Status`とする\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\n```"
+    problem: "`df_titanic`を次の条件で修正し、全体をprintで出力してください。\n* 列`Pclass`が1で、かつ列`Embarked`が\"S\"の乗客に\"Elite\"という称号を与え、それ以外を\"Common\"とする\n  * 列名を`Status`とする\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\n```"
     answer_code: "import polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\nans = df_titanic.with_columns(\n    Status=pl.when((pl.col(\"Pclass\") == 1) & (pl.col(\"Embarked\") == \"S\"))\n    .then(pl.lit(\"Elite\"))\n    .otherwise(pl.lit(\"Common\"))\n)\nprint(ans)"
     re_output: ''
     answer: ''
