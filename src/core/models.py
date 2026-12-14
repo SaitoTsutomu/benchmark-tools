@@ -99,10 +99,16 @@ class GroupLlmModel(TimestampedModel):
     """テストグループが実施するLLMモデル"""
 
     group = models.ForeignKey(
-        Group, on_delete=models.CASCADE, related_name="group_llm_models", verbose_name="テストグループ"
+        Group,
+        on_delete=models.CASCADE,
+        related_name="group_llm_models",
+        verbose_name="テストグループ",
     )
     llm_model = models.ForeignKey(
-        LlmModel, on_delete=models.CASCADE, related_name="group_llm_models", verbose_name="LLMモデル"
+        LlmModel,
+        on_delete=models.CASCADE,
+        related_name="group_llm_models",
+        verbose_name="LLMモデル",
     )
 
     class Meta:
@@ -121,9 +127,17 @@ class GroupItem(TimestampedModel):
     """テストグループが実施するテスト項目"""
 
     group = models.ForeignKey(
-        Group, on_delete=models.CASCADE, related_name="group_items", verbose_name="テストグループ"
+        Group,
+        on_delete=models.CASCADE,
+        related_name="group_items",
+        verbose_name="テストグループ",
     )
-    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="group_items", verbose_name="テスト項目")
+    item = models.ForeignKey(
+        Item,
+        on_delete=models.CASCADE,
+        related_name="group_items",
+        verbose_name="テスト項目",
+    )
 
     class Meta:
         constraints: ClassVar[list[models.UniqueConstraint]] = [
@@ -140,9 +154,24 @@ class GroupItem(TimestampedModel):
 class Result(TimestampedModel):
     """テスト結果"""
 
-    group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name="results", verbose_name="テストグループ")
-    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="results", verbose_name="テスト項目")
-    llm_model = models.ForeignKey(LlmModel, on_delete=models.CASCADE, related_name="results", verbose_name="LLMモデル")
+    group = models.ForeignKey(
+        Group,
+        on_delete=models.CASCADE,
+        related_name="results",
+        verbose_name="テストグループ",
+    )
+    item = models.ForeignKey(
+        Item,
+        on_delete=models.CASCADE,
+        related_name="results",
+        verbose_name="テスト項目",
+    )
+    llm_model = models.ForeignKey(
+        LlmModel,
+        on_delete=models.CASCADE,
+        related_name="results",
+        verbose_name="LLMモデル",
+    )
     result = models.TextField("解答")
     exec_time = models.FloatField("実行時間", null=True, blank=True)
     tool_calls = models.SmallIntegerField("ツール実行回数", null=True, blank=True)

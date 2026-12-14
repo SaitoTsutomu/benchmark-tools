@@ -19,9 +19,30 @@ def test_result_admin_summary_averages_duplicate_records_per_group_item_llm() ->
         api_key_name="DUMMY_API_KEY",
     )
 
-    Result.objects.create(group=group, item=item1, llm_model=llm_model, result="ok", exec_time=1.0, judge=True)
-    Result.objects.create(group=group, item=item1, llm_model=llm_model, result="ng", exec_time=3.0, judge=False)
-    Result.objects.create(group=group, item=item2, llm_model=llm_model, result="ok", exec_time=5.0, judge=True)
+    Result.objects.create(
+        group=group,
+        item=item1,
+        llm_model=llm_model,
+        result="ok",
+        exec_time=1.0,
+        judge=True,
+    )
+    Result.objects.create(
+        group=group,
+        item=item1,
+        llm_model=llm_model,
+        result="ng",
+        exec_time=3.0,
+        judge=False,
+    )
+    Result.objects.create(
+        group=group,
+        item=item2,
+        llm_model=llm_model,
+        result="ok",
+        exec_time=5.0,
+        judge=True,
+    )
     admin_instance = ResultAdmin(Result, AdminSite())
 
     # Act

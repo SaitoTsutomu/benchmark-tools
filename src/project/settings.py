@@ -136,10 +136,26 @@ LOGGING = {
 
 navigation_items = [
     {"title": "サイト管理", "icon": "dashboard", "link": reverse_lazy("admin:index")},
-    {"title": "LLMモデル", "icon": "smart_toy", "link": reverse_lazy("admin:core_llmmodel_changelist")},
-    {"title": "テスト項目", "icon": "quiz", "link": reverse_lazy("admin:core_item_changelist")},
-    {"title": "テストグループ", "icon": "dataset", "link": reverse_lazy("admin:core_group_changelist")},
-    {"title": "テスト結果", "icon": "bar_chart", "link": reverse_lazy("admin:core_result_changelist")},
+    {
+        "title": "LLMモデル",
+        "icon": "smart_toy",
+        "link": reverse_lazy("admin:core_llmmodel_changelist"),
+    },
+    {
+        "title": "テスト項目",
+        "icon": "quiz",
+        "link": reverse_lazy("admin:core_item_changelist"),
+    },
+    {
+        "title": "テストグループ",
+        "icon": "dataset",
+        "link": reverse_lazy("admin:core_group_changelist"),
+    },
+    {
+        "title": "テスト結果",
+        "icon": "bar_chart",
+        "link": reverse_lazy("admin:core_result_changelist"),
+    },
 ]
 UNFOLD = {
     "SITE_TITLE": "Benchmark",
