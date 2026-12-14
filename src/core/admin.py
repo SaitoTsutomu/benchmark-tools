@@ -47,7 +47,12 @@ logger = getLogger(__name__)
 
 
 def generate_csv_response(
-    model: models.Model, target_fields: set[str], queryset: QuerySet[Any], filename: str, *, bom: bool = False
+    model: models.Model,
+    target_fields: set[str],
+    queryset: QuerySet[Any],
+    filename: str,
+    *,
+    bom: bool = False,
 ) -> StreamingHttpResponse:
     """QuerySetからストリーミングCSVレスポンスを生成する共通関数"""
 
@@ -209,7 +214,13 @@ class GroupItemInline(admin.TabularInline):
 class GroupAdmin(BaseModelAdmin):
     """テストグループ"""
 
-    list_display = ("name", "llm_model_count", "item_count", "updated_at", "display_run")
+    list_display = (
+        "name",
+        "llm_model_count",
+        "item_count",
+        "updated_at",
+        "display_run",
+    )
     list_per_page = 20
     readonly_fields = ("updated_at", "created_at")
     search_fields = ("name",)
@@ -304,7 +315,15 @@ class GroupAdmin(BaseModelAdmin):
 class ResultAdmin(BaseModelAdmin):
     """テスト結果"""
 
-    list_display = ("group", "item", "llm_model", "judge", "display_exec_time", "tool_calls", "updated_at")
+    list_display = (
+        "group",
+        "item",
+        "llm_model",
+        "judge",
+        "display_exec_time",
+        "tool_calls",
+        "updated_at",
+    )
     list_per_page = 20
     readonly_fields = ("updated_at", "created_at")
     list_filter_submit = True  # Falseにするとフィルターを常に表示
@@ -331,6 +350,7 @@ class ResultAdmin(BaseModelAdmin):
             .annotate(
                 success=Avg("judge"),
                 avg_exec_time=Avg("exec_time"),
+                avg_tool_calls=Avg("tool_calls"),
             )
         )
         summary_map: dict[str, dict[str, float | int]] = {}
@@ -338,7 +358,14 @@ class ResultAdmin(BaseModelAdmin):
             label = str(row[label_field])
             summary = summary_map.setdefault(
                 label,
-                {"total": 0, "executed_total": 0, "unexecuted_total": 0, "success": 0.0, "exec_time_sum": 0.0},
+                {
+                    "total": 0,
+                    "executed_total": 0,
+                    "unexecuted_total": 0,
+                    "success": 0.0,
+                    "exec_time_sum": 0.0,
+                    "tool_calls_sum": 0.0,
+                },
             )
             summary["total"] += 1
             if row["success"] is None:
@@ -348,11 +375,19 @@ class ResultAdmin(BaseModelAdmin):
             label = str(row[label_field])
             summary = summary_map.setdefault(
                 label,
-                {"total": 0, "executed_total": 0, "unexecuted_total": 0, "success": 0.0, "exec_time_sum": 0.0},
+                {
+                    "total": 0,
+                    "executed_total": 0,
+                    "unexecuted_total": 0,
+                    "success": 0.0,
+                    "exec_time_sum": 0.0,
+                    "tool_calls_sum": 0.0,
+                },
             )
             summary["executed_total"] += 1
             summary["success"] += float(row["success"] or 0.0)
             summary["exec_time_sum"] += float(row["avg_exec_time"] or 0.0)
+            summary["tool_calls_sum"] += float(row["avg_tool_calls"] or 0.0)
 
         summary_rows: list[dict[str, object]] = []
         for label, summary in summary_map.items():
@@ -361,6 +396,7 @@ class ResultAdmin(BaseModelAdmin):
             unexecuted_total = int(summary["unexecuted_total"])
             success = float(summary["success"])
             avg_exec_time = (float(summary["exec_time_sum"]) / executed_total) if executed_total else 0.0
+            avg_tool_calls = (float(summary["tool_calls_sum"]) / executed_total) if executed_total else 0.0
             summary_rows.append(
                 {
                     "label": label,
@@ -369,10 +405,17 @@ class ResultAdmin(BaseModelAdmin):
                     "accuracy": (success / executed_total * 100.0) if executed_total else 0.0,
                     "unexecuted_ratio": (unexecuted_total / total * 100.0) if total else 0.0,
                     "avg_exec_time": avg_exec_time,
+                    "avg_tool_calls": avg_tool_calls,
                 },
             )
 
-        summary_rows.sort(key=lambda row: (-float(row["success"]), float(row["avg_exec_time"]), str(row["label"])))
+        summary_rows.sort(
+            key=lambda row: (
+                -float(row["success"]),
+                float(row["avg_exec_time"]),
+                str(row["label"]),
+            )
+        )
         return summary_rows
 
     @classmethod
@@ -408,8 +451,8 @@ class ResultAdmin(BaseModelAdmin):
         return format_html('<span class="block text-right">{}</span>', v)
 
     @admin.action(description="選択したテスト結果をCSVでダウンロード")
-    def download_csv(self, _request: HttpRequest, queryset: QuerySet[Result]) -> StreamingHttpResponse:  # ruff:ignore[no-self-use]
-        target_fields = {"group", "item", "llm_model", "result", "exec_time", "judge"}
+    def download_csv(self, _request: HttpRequest, queryset: QuerySet[Result]) -> StreamingHttpResponse:  # ruff: ignore[no-self-use]
+        target_fields = {"group", "item", "llm_model", "result", "exec_time", "tool_calls", "judge"}
         return generate_csv_response(Result, target_fields, queryset, "result.csv")
 
     @admin.action(description="選択した中のテスト項目で新しいグループを作成")
@@ -443,7 +486,12 @@ class ResultAdmin(BaseModelAdmin):
                 result.result, result.exec_time, result.tool_calls = run_single_benchmark(
                     item=result.item, llm_model=result.llm_model
                 )
-                result.judge = check_judge(result.item.answer_code, result.item.re_output, answer, result.result)
+                result.judge = check_judge(
+                    result.item.answer_code,
+                    result.item.re_output,
+                    answer,
+                    result.result,
+                )
             except BenchmarkExecutionError as e:
                 logger.warning("%s", e)
                 result.result = ""
