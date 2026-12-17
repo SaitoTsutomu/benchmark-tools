@@ -197,7 +197,7 @@ class GroupLlmModelInline(admin.TabularInline):
     readonly_fields = ("updated_at", "created_at")
 
     @classmethod
-    def get_extra(cls, request: HttpRequest, obj: LlmModel | None = None, **_kwargs: Any) -> int:  # ruff: ignore[unused-class-method-argument]
+    def get_extra(cls, request: HttpRequest, obj: LlmModel | None = None, **_kwargs: Any) -> int:  # ruff: ignore[unused-class-method-parameter]
         return int(obj is None)
 
 
@@ -451,7 +451,7 @@ class ResultAdmin(BaseModelAdmin):
         return format_html('<span class="block text-right">{}</span>', v)
 
     @admin.action(description="選択したテスト結果をCSVでダウンロード")
-    def download_csv(self, _request: HttpRequest, queryset: QuerySet[Result]) -> StreamingHttpResponse:  # ruff: ignore[no-self-use]
+    def download_csv(self, _request: HttpRequest, queryset: QuerySet[Result]) -> StreamingHttpResponse:  # ruff: ignore[unused-self]
         target_fields = {"group", "item", "llm_model", "result", "exec_time", "tool_calls", "judge"}
         return generate_csv_response(Result, target_fields, queryset, "result.csv")
 
