@@ -3,7 +3,7 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from core.benchmark import run_group_benchmark
+from core.benchmark import run_group_benchmark, strip_code_fence
 from core.models import Group, GroupItem, GroupLlmModel, Item, LlmModel, Result
 
 
@@ -55,3 +55,17 @@ def test_run_group_benchmark_skips_when_no_models(group: Group) -> None:
     assert summary.created_results == 0
     assert summary.failed_requests == 0
     assert Result.objects.count() == 0
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("```python\nprint(1)\n```", "print(1)"),
+        ("  ```python\nx = 1\nprint(x)\n```\n", "x = 1\nprint(x)"),
+        ("説明\n```python\nprint(2)\n```", "説明\n```python\nprint(2)\n```"),
+        ("print(3)", "print(3)"),
+    ],
+)
+def test_strip_code_fence(text: str, expected: str) -> None:
+    """```pythonで始まり```で終わる場合のみフェンスが除去されることを検証する"""
+    assert strip_code_fence(text) == expected

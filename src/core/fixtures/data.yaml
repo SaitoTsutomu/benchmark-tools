@@ -895,7 +895,7 @@
   fields:
     name: study_polars2_2.3.4
     title: 問題 2.3.4 正規表現で抽出
-    problem: "`df_titanic`を次の条件で修正しprintで出力してください。\n* 列`Name`から敬称（Mr., Mrs., Miss.）を正規表現で抽出する（ピリオドを除く）\n  * 列名を`Title`とする\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\n```"
+    problem: "`df_titanic`を次の条件で修正しprintで出力してください。\n* 列`Name`から敬称を正規表現で抽出する\n  * 列名を`Title`とし列を追加する\n  * 敬称は、Mr., Mrs., Miss.の3つのみとしピリオドは除く\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\n```"
     answer_code: "import polars as pl\n_file = \"data/titanic_train.csv\"\ndf_titanic = pl.read_csv(_file)\nans = df_titanic.with_columns(\n    Title=pl.col(\"Name\").str.extract(r\"(Mr|Mrs|Miss)\\.\"),\n)\nprint(ans)"
     re_output: ''
     answer: ''
@@ -1258,8 +1258,8 @@
   fields:
     name: study_polars2_3.5.1
     title: 問題 3.5.1 縦持ち変換 (unpivot)
-    problem: "`df_wide`は、生徒ごとの各科目の点数を横持ちで保持しています。このDataFrameを「生徒(`Student`)」「科目(`Subject`)」「点数(`Score`)」を列に持つ縦長の形式に変換しprintで出力してください。\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\ndf_wide = pl.DataFrame({\n    \"Student\": [\"Alice\", \"Bob\", \"Carol\"],\n    \"Math\": [90, 88, 92],\n    \"Science\": [85, 91, 89],\n})\n```"
-    answer_code: "import polars as pl\ndf_wide = pl.DataFrame({\n    \"Student\": [\"Alice\", \"Bob\", \"Carol\"],\n    \"Math\": [90, 88, 92],\n    \"Science\": [85, 91, 89],\n})\nans = df_wide.unpivot(\n    on=[\"Math\", \"Science\"],\n    index=\"Student\",\n    variable_name=\"Subject\",\n    value_name=\"Score\"\n)\nprint(ans)"
+    problem: "`df_wide`は、生徒ごとの各科目の点数を横持ちで保持しています。このDataFrameを「生徒(`Student`)」「科目(`Subject`)」「点数(`Score`)」を列に持つ縦長の形式に変換しStudentとSubjectでソートしてprintで出力してください。\n以下のコードを完成し、完成したコード全体のみを回答してください。\n```python\nimport polars as pl\ndf_wide = pl.DataFrame({\n    \"Student\": [\"Alice\", \"Bob\", \"Carol\"],\n    \"Math\": [90, 88, 92],\n    \"Science\": [85, 91, 89],\n})\n```"
+    answer_code: "import polars as pl\ndf_wide = pl.DataFrame({\n    \"Student\": [\"Alice\", \"Bob\", \"Carol\"],\n    \"Math\": [90, 88, 92],\n    \"Science\": [85, 91, 89],\n})\nans = df_wide.unpivot(\n    on=[\"Math\", \"Science\"],\n    index=\"Student\",\n    variable_name=\"Subject\",\n    value_name=\"Score\"\n).sort(["Student", "Subject"])\nprint(ans)"
     re_output: ''
     answer: ''
 - model: core.item
@@ -1404,7 +1404,7 @@
 
       次に、`query`の実行計画を作成しprintで出力し、述語プッシュダウンが起きていることを確認してください。
 
-      以下のコードを完成し、追加したコードのみを回答してください。
+      以下のコードを完成し、完成したコード全体のみを回答してください。
 
       ```python
 
@@ -1417,11 +1417,18 @@
       query = df_retail.filter((pl.col("Quantity") > 10) & (pl.col("Country") == "United Kingdom"))
 
       ```'
-    answer_code: ''
-    re_output: ''
-    answer: 'print(df_retail.explain())
+    answer_code: 'print(df_retail.explain())
+      import polars as pl
+
+      _file = "data/online_retail.parquet"
+
+      df_retail = pl.scan_parquet(_file)
+
+      query = df_retail.filter((pl.col("Quantity") > 10) & (pl.col("Country") == "United Kingdom"))
 
       print(query.explain())'
+    re_output: ''
+    answer: ''
 - model: core.item
   pk: 85
   fields:

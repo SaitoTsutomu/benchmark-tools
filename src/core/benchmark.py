@@ -41,6 +41,11 @@ def normalize_text(value: str) -> str:
     return " ".join(value.strip().split())
 
 
+def strip_code_fence(text: str) -> str:
+    """```pythonで始まり```で終わる場合はフェンスを除去する"""
+    return re.sub(r"^\s*```python\n(.*?)\n?```\s*$", r"\1", text, flags=re.DOTALL)
+
+
 def _resolve_api_key(llm_model: LlmModel) -> str:
     key_name = llm_model.api_key_name.strip()
     if not key_name:
@@ -69,6 +74,9 @@ def run_single_benchmark(item: Item, llm_model: LlmModel) -> tuple[str, float, i
             "「追加したコードのみを回答」と指定された場合を除いて、"
             "作成したPythonコードをツールexecute_pythonで実行しエラーがないかを確認すること。"
             "execute_pythonでは入力データは用意されている。"
+            "returncodeが0以外、またはstderrにTracebackがある場合はエラーである。"
+            "エラーの場合は原因を修正し、再度execute_pythonで実行すること。エラーがなくなるまで繰り返すこと。"
+            "最終回答のコードは、最後にエラーなく実行できたコードと完全に同一にすること。"
         )
     api_key = _resolve_api_key(llm_model)
     provider = OpenAIProvider(llm_model.base_url, api_key=api_key)
@@ -88,7 +96,7 @@ def run_single_benchmark(item: Item, llm_model: LlmModel) -> tuple[str, float, i
         raise BenchmarkExecutionError from e
     exec_time = round(perf_counter() - start, 2)
     logger.info("Executed %s %s", item.name, item.title)
-    return result.output, exec_time, result.usage.tool_calls
+    return strip_code_fence(result.output), exec_time, result.usage.tool_calls
 
 
 def run_code(code: str) -> tuple[int, str, str]:
@@ -134,9 +142,7 @@ def check_judge(answer_code: str, re_output: str, answer: str, result: str) -> b
     if not answer_code and not re_output:
         return answer in normalize_text(result)
 
-    codes = re.findall(r"```python(.*?)```", result, flags=re.DOTALL)
-    # コードブロックが複数あれば、最後のコードブロックを対象とする
-    code = (codes[-1] if codes else result).strip().removeprefix("python")
+    code = result.strip()
     returncode, actual, stderr = run_code(code)
     if returncode or stderr:
         logger.warning("実行エラー %s %s", returncode, stderr)
